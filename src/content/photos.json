@@ -1,0 +1,516 @@
+{
+  "match-duel": {
+    "src": "/images/club/match-duel.jpg",
+    "width": 1050,
+    "height": 1431,
+    "alt": "A Golden Queens player in the navy and orange club kit shields the ball from an opponent during a game.",
+    "focus": "50% 45%",
+    "tags": [
+      "match",
+      "hero"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoMABAAA4BaJbAC7AEViYsGDTdSgAD9+sM5SmGqv66KcSPHJ72RyaMwK6itG8vFwcZ5kcosDYHG0R/11md2XgLUUwAAAA=="
+  },
+  "match-pressing": {
+    "src": "/images/club/match-pressing.jpg",
+    "width": 1056,
+    "height": 1478,
+    "alt": "Players chase the ball across the artificial pitch during a competitive game.",
+    "focus": "45% 40%",
+    "tags": [
+      "match"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoLABAAA4BaJZgCdACE0LwMCQAA/G0gMsqaMoQSMHW27+V20xIfq0NRBEZN90uxYviY9BN5jY2wwi3wFu5fRAAA"
+  },
+  "match-contest": {
+    "src": "/images/club/match-contest.jpg",
+    "width": 909,
+    "height": 1333,
+    "alt": "Players contest possession near the touchline during a game.",
+    "focus": "50% 40%",
+    "tags": [
+      "match"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACwAQCdASoLABAAA4BaJQAAOL87HNAAAPx2nAzly4U5Xsq2lG0qHe8XDkoJH3svHWaT2NnHF2KZOISWAmrwMPnruXY6OMAA"
+  },
+  "number-ten": {
+    "src": "/images/club/number-ten.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player wearing the number ten in the navy club kit drives forward with the ball.",
+    "focus": "55% 45%",
+    "tags": [
+      "training",
+      "hero"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoMABAAA4BaJQBOgBuKwzuNIAD+4Ar/N//Hp615ji/vcjWmwvqUag8mX4I7ZuThO69WD42lUsailzaajGvcLy8/n8k44m+KNi7YAA=="
+  },
+  "sprint": {
+    "src": "/images/club/sprint.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in the navy and orange club kit sprints towards the camera during a drill.",
+    "focus": "55% 35%",
+    "tags": [
+      "training",
+      "hero"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoMABAAA4BaJQBOgCICPJriAAD+VgY+Lb5k2zGoAeDiatYTUpQN8OiN5QIKRljs9nUXcwRDqPsgDW17n3WQvFDh9TpYffMNJyAgAA=="
+  },
+  "cone-drill": {
+    "src": "/images/club/cone-drill.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "Players work through a cone dribbling drill in front of the stands.",
+    "focus": "50% 45%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoMABAAA4BaJQBOgCIZs1tEqcAA/mFkScs8b1soAHbieKWBNxXn6jMKlLg1T8iVzCXc0U98qkvTumaeACdXS7i2xIdFCpNZkaWWgMAA"
+  },
+  "cone-drill-2": {
+    "src": "/images/club/cone-drill-2.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "Players in club kit move through a passing and dribbling drill.",
+    "focus": "50% 45%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoMABAAA4BaJYgCdADZmpQ0qAD+4Akc11g+VA2XfeItZ8ij8vDlCY6EMs/hkQz+YVPCTdoyQxedZLwvtTCI4AAA"
+  },
+  "first-touch": {
+    "src": "/images/club/first-touch.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player controls the ball with her first touch during a technical session.",
+    "focus": "50% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAQCdASoMABAAA4BaJQBOgCFnoAAA/duI7luPRSksccJB669AqOHBPhnw+HnwL9IuKX0+IUbEzjymMLwAAA=="
+  },
+  "ball-mastery": {
+    "src": "/images/club/ball-mastery.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player works on close ball control at the edge of the penalty area.",
+    "focus": "50% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoMABAAA4BaJQBdgB9fB5na7oAAzhoc8hJiDJHXrfGPgObZ/mn1qIyIXcMtf6F+NHWi0NIWO1/ZF65jlkDzcDZ4JBeaP7/YjmAAAA=="
+  },
+  "technique-yellow": {
+    "src": "/images/club/technique-yellow.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in a yellow training top steps over the ball during a technique drill.",
+    "focus": "50% 45%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwAgCdASoMABAAA4BaJQBOhxAAKSkTx9FKTAD+vJtbA8I0sT+o/rp0aoYhJtSKdfgmqlhhtW4ucuOx8/r6tbrg7jI+4A72ldET9oC1a3yeeDKROb8NcDr0Mw3wAA=="
+  },
+  "technique-turn": {
+    "src": "/images/club/technique-turn.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player turns with the ball during an individual technique exercise.",
+    "focus": "50% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAQCdASoMABAAA4BaJQBOgB5OmfsAAP6jfXQYl48yvRO43fjDw+g99Q05IW9OoJ6icSdWrp8huKrFKOeMlaRXtWfm1MYBgOSAJWAA"
+  },
+  "dribble": {
+    "src": "/images/club/dribble.jpg",
+    "width": 804,
+    "height": 1428,
+    "alt": "A player dribbles across the pitch during training.",
+    "focus": "45% 55%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoJABAAA4BaJQAAX4qw5dMQGAAA4nDKmQroKMLmmQ3SiL17ifRtrMq9++J3dZJqdBzRhkqnMF0ExvEQAAA="
+  },
+  "striking": {
+    "src": "/images/club/striking.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player strikes the ball while a teammate looks on.",
+    "focus": "55% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoMABAAA4BaJYwCdEf/gh5u6SHMgAD8LaNBjAvSElnAhH/QDZvJ/O2yxj0Pdj1uc0PfCmSIvauZqxsylujZs9uL3TIXp6DcsleQA5VBSsAAAA=="
+  },
+  "running-with-ball": {
+    "src": "/images/club/running-with-ball.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in a green bib runs with the ball during a small-sided game.",
+    "focus": "50% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoMABAAA4BaJQBYdhu20PcrcCAA/sP8ZKGDpfHUwsluu4o6QCaWILvez9/bXvZy9zNQn35S+x4W26/LYGpmAAAA"
+  },
+  "evening-session": {
+    "src": "/images/club/evening-session.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in a red training top moves the ball in the evening light.",
+    "focus": "40% 55%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABQAgCdASoMABAAA4BaJYgCdAYuRbSpmmsHw4AA+GEnVYEUVYkmzmY63jyT0SN2gbePHEe+Ku2wWiYuqXRTMOUU1STY06hzWKqepNV8qcYAAVrbiNnIAA=="
+  },
+  "attacking-run": {
+    "src": "/images/club/attacking-run.jpg",
+    "width": 960,
+    "height": 1280,
+    "alt": "A player carries the ball forward during an attacking exercise.",
+    "focus": "50% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoMABAAA4BaJYwC7AD0Tj74AAD9U3an+O8LpMwwMX+1j91j3dfEc/mtW/ClD3MRPQI7eqEoRD+m2+lDUNL5fxARsZkgAA=="
+  },
+  "agility-hurdles": {
+    "src": "/images/club/agility-hurdles.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player steps through mini hurdles during an agility and footwork drill.",
+    "focus": "45% 55%",
+    "tags": [
+      "training",
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoMABAAA4BaJQAASoygvNHAgAD+1z1IcQLN42mJKp17jrucHqlMfJ44It3hE/YILpC0aXI8Wj4YLhOgnAbcda/cqMJeAA=="
+  },
+  "agility-jump": {
+    "src": "/images/club/agility-jump.jpg",
+    "width": 804,
+    "height": 1428,
+    "alt": "A player jumps over a hurdle during plyometric training.",
+    "focus": "50% 45%",
+    "tags": [
+      "training",
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoJABAAA4BaJQBdgCLs7XcKHAUAAM4yp9Q+dDLKkS/VJHRSLm45KzrKHLD0Y3M5dEqeRfOF4dfROfAYBgmoA8Y72+wUbFHAAAA="
+  },
+  "agility-poles": {
+    "src": "/images/club/agility-poles.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player cuts around a pole during a change-of-direction drill.",
+    "focus": "45% 50%",
+    "tags": [
+      "training",
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoMABAAA4BaJQBWACKeaH/9QtAAAP7WKW/kJuwefIWa+o7IooDLsjB80uRtNoj2aTzJC9TL9wU+jimCBZkUVteAAAA="
+  },
+  "strength-plate": {
+    "src": "/images/club/strength-plate.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A smiling player holds a weight plate during a strength and conditioning session.",
+    "focus": "45% 35%",
+    "tags": [
+      "physical",
+      "welfare"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoMABAAA4BaJQBOkCYi4f3hIgAA/tRm9HXG+PtAwX9Nw39SLR91BJ4TvwdJgbQkDenMUpcYPPMihIpC0wYWVvV4RKjZiaujuDv6uAAA"
+  },
+  "strength-press": {
+    "src": "/images/club/strength-press.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player presses a barbell overhead during strength training.",
+    "focus": "50% 35%",
+    "tags": [
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoMABAAA4BaJZgCsAEUO+9RgGpgAAD+5625S+XezEgZPpuVLWw80tgTr6RkX1G2Yx//BgrJ7peSc5UP8hC/boJVfaHHNX1SUI7AAA=="
+  },
+  "strength-focus": {
+    "src": "/images/club/strength-focus.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player concentrates while holding a barbell at shoulder height.",
+    "focus": "50% 40%",
+    "tags": [
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoMABAAA4BaJaAC7AEUGMwZgAD+34WR6T0gWQTkOmFTqxSpwEe46jSyW0YEVv+SOUq1pNMAw6bTO666kIeH3HndD36uQudzoqEVSgcqLwAAAA=="
+  },
+  "strength-dumbbells": {
+    "src": "/images/club/strength-dumbbells.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in a navy training shirt holds two dumbbells during conditioning work.",
+    "focus": "50% 35%",
+    "tags": [
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoMABAAA4BaJbAC7AD8ZKN0dWRQAAD+ma9MDr6k+olFe2whYAfJmDG9/3m3JW1tkbGGPwki9w539jJt6G61myUCjCgJBxY4/A2AAA=="
+  },
+  "strength-overhead": {
+    "src": "/images/club/strength-overhead.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player holds a barbell overhead during an outdoor strength session.",
+    "focus": "50% 40%",
+    "tags": [
+      "physical"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQAgCdASoMABAAA4BaJZgCdEf/gbUpSzRwAP2VIslKGydTQYiV6iyjxh77DBEwa7GA6f4GgExVewza1FkRjbmXIzCzlP6pBG4RAPjFVRHapyws+AiIJQLOQAA="
+  },
+  "stretching": {
+    "src": "/images/club/stretching.jpg",
+    "width": 804,
+    "height": 1428,
+    "alt": "Players stretch together on the pitch after training.",
+    "focus": "45% 55%",
+    "tags": [
+      "welfare",
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoJABAAA4BaJZACdAEfaseHRYAA98zHnvViqKO8dFLQV+fF8CNdCX0Km4CONhGQEi4SIiCzeEH/jNmhqkI9P997rwswAA=="
+  },
+  "recovery": {
+    "src": "/images/club/recovery.jpg",
+    "width": 804,
+    "height": 1428,
+    "alt": "A player rests on the pitch during a recovery break.",
+    "focus": "50% 50%",
+    "tags": [
+      "welfare"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoJABAAA4BaJZwAAlbipDbkAAD8s/17chF6GfS0rbk5sw/t//A84/iP+z9tPR/1/DTcp5RAAAA="
+  },
+  "cool-down": {
+    "src": "/images/club/cool-down.jpg",
+    "width": 804,
+    "height": 1428,
+    "alt": "A player sits on the pitch during a cool-down.",
+    "focus": "50% 50%",
+    "tags": [
+      "welfare"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAgCdASoJABAAA4BaJZACdADdZel5bx7eAADLBjGe6IPSTvb/aYxb8wyEai2c/HihuXpRR2anmWwwZXSYZKKlGsEOyPs2FKTW1emEOuLLMX3v3NSiAAAA"
+  },
+  "portrait-smile": {
+    "src": "/images/club/portrait-smile.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A Golden Queens player smiles broadly at the camera.",
+    "focus": "50% 30%",
+    "tags": [
+      "portrait"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoMABAAA4BaJQBOgCLtMBAef4gAAP2QIggcwmWhjiSgSiScePPHdZhe8umvQbvr5+Nd2/+Kcfez4SGTB6QBTci910uF3ZE9uP9CbCR74PvanOMuJqLQAA=="
+  },
+  "portrait-laugh": {
+    "src": "/images/club/portrait-laugh.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in an orange training bib laughs during a break in training.",
+    "focus": "35% 50%",
+    "tags": [
+      "portrait",
+      "welfare"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAQCdASoMABAAA4BaJbACdADZrGouOgAAyh5g3jOSw5CakfXPuN53u02Flbkv6W9H1VPrxKqzyOkRsx4vLyRHEbbSFMIxm/BenSkcl6G0BszVYUhA+MeBklX6JT9VGSQve1Y7jXvU8NIAAAA="
+  },
+  "portrait-pitchside": {
+    "src": "/images/club/portrait-pitchside.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in a red training shirt smiles from the side of the pitch.",
+    "focus": "45% 40%",
+    "tags": [
+      "portrait"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMABAAA4BaJbACdAEfgndQsdIAAP6G7hYFzTqtp5qi+Qyf/+Dn7qDLdLKEUJQIeBVHZTIY1Z2d+aCshJOfpt7h85KPIv1DGF/Y+bkfPSxwgAAA"
+  },
+  "portrait-seated": {
+    "src": "/images/club/portrait-seated.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A young player sits on the pitch looking towards the camera.",
+    "focus": "45% 55%",
+    "tags": [
+      "portrait",
+      "recruitment"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoMABAAA4BaJagCdAEfN2EPn9hAAN4g+Hm6Rp7//nHf8BKrFd8846c8YPqRZo2OsQ0x6jyfz0YE+DX30zxJMoaAqVAAAA=="
+  },
+  "portrait-focus": {
+    "src": "/images/club/portrait-focus.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player in a blue bib smiles while stretching on the pitch.",
+    "focus": "40% 40%",
+    "tags": [
+      "portrait"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAQCdASoMABAAA4BaJbACdAEKye0XgwAA/tD+dgxI/rfmR7QAIZ0OJBbWjDy5shfLuFSiQGODOPgZtJqI8Xm3vlq3tQbjNXIB3cx461f44mQchcO34Awsc6fzW4YgkAA="
+  },
+  "portrait-joy": {
+    "src": "/images/club/portrait-joy.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A player laughs with teammates during a training session.",
+    "focus": "45% 40%",
+    "tags": [
+      "portrait"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAQCdASoMABAAA4BaJZgC7AEU+UyugAD+3pxyWGoLnGpetC9sDp8Edqn9aLNOBBPZmWRDK28/qmrNEZ/fZ4XU1PDX4ZC/gmcvVU0tZjdP2b+nhYl+aBTgAAA="
+  },
+  "portrait-walk": {
+    "src": "/images/club/portrait-walk.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "A smiling player walks across the pitch.",
+    "focus": "50% 35%",
+    "tags": [
+      "portrait"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoMABAAA4BaJQBOgB57abzxrAD+sO/Yt/Qmdn5HpZ3IyZ13iruygWC/w8OdVrpoCDaJv3FhtnuZXxqLgrILUW4AAAA="
+  },
+  "celebration": {
+    "src": "/images/club/celebration.jpg",
+    "width": 960,
+    "height": 1280,
+    "alt": "A player celebrates during training.",
+    "focus": "50% 40%",
+    "tags": [
+      "portrait"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoMABAAA4BaJQBdgB6CdP7P59AAAP7fYdfLbuO8YwmkNGMsiVxL7MhMJHFyIhj8rr2lWfzy43K+sJxuCQAAAA=="
+  },
+  "squad-lineup": {
+    "src": "/images/club/squad-lineup.jpg",
+    "width": 1600,
+    "height": 1200,
+    "alt": "The Golden Queens squad lines up in the navy and orange club kit on the pitch.",
+    "focus": "50% 60%",
+    "tags": [
+      "team",
+      "hero"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAwAA4BaJYwCsAEU9x4yd4AA/tUXa/oZS0QTTk/KUxfSTWpoy8IC925hrJ7E+j86GXm7mdwDj3wAAAA="
+  },
+  "squad-lineup-close": {
+    "src": "/images/club/squad-lineup-close.jpg",
+    "width": 1600,
+    "height": 1200,
+    "alt": "Golden Queens players pose together for a team photograph in club kit.",
+    "focus": "50% 60%",
+    "tags": [
+      "team"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoQAAwAA4BaJZQAAurf+dml/gAA/eOxCZvEqd3Wrjvl7IRcVn0khJmaJoFiU9gO4fq5hEcy7aBupIWSoO6l5wWNrQW6GJ7txEeuawAA"
+  },
+  "teammates": {
+    "src": "/images/club/teammates.jpg",
+    "width": 960,
+    "height": 1280,
+    "alt": "Three teammates rest together against a wall between training exercises.",
+    "focus": "50% 40%",
+    "tags": [
+      "unity",
+      "welfare"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABQAgCdASoMABAAA4BaJbACdAYxjzA3YOwiGGAA/FxoJ34dACQHBkSG1WqU1wYD8SEABZt47zAvK4tBEQnA4nyng8WduUu0bz966HinULxg0qVaOr8OaxeGt98/Yi19HT8O1FgWBjgB0LyMvshxQsgA"
+  },
+  "group-session": {
+    "src": "/images/club/group-session.jpg",
+    "width": 1600,
+    "height": 1200,
+    "alt": "A group of players gathers for instructions at the start of a training session.",
+    "focus": "50% 55%",
+    "tags": [
+      "unity",
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAwAA4BaJYwCsAEPRc+45r8AAP7gCwxUJNLzTIyXru258D15OZGNWwxfm3PSKLa/JwpLeuCA+hMFuR6HwgJYo9+QCEd9T5cB4AAA"
+  },
+  "group-session-2": {
+    "src": "/images/club/group-session-2.jpg",
+    "width": 1600,
+    "height": 1200,
+    "alt": "Players line up with footballs during a group training session.",
+    "focus": "50% 55%",
+    "tags": [
+      "unity",
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAwAA4BaJQBOgB6JBZp+4gboAP7rakf9VMiQhadAqJ4fXOdN97X0eivUMUEX/Z/Hc8g6aoCDWRG+gU7JoK+m11DQAAAA"
+  },
+  "group-drill": {
+    "src": "/images/club/group-drill.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "Players work together during a small-group passing drill.",
+    "focus": "50% 50%",
+    "tags": [
+      "unity",
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAQCdASoMABAAA4BaJQBOgBsWRToAAOIguaBHH9PpRr7B8BwJJgeQb5LLAHxBDlPqmJfiPY7paXt6i2zzLc51mhb4ddjCSdtUgbDwq06iDsgA"
+  },
+  "high-five": {
+    "src": "/images/club/high-five.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "Players celebrate together during a training game.",
+    "focus": "45% 40%",
+    "tags": [
+      "unity"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoMABAAA4BaJQBdgCHZC8bHyTQAAP7nJtXplIk713NzT2Sf6TzUpTmG53p2ZSlW5+XjIheRyPzA8tcEYXTFqJDZG7UvpAAA"
+  },
+  "night-huddle": {
+    "src": "/images/club/night-huddle.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "Players gather in a circle under floodlights during an evening session.",
+    "focus": "50% 60%",
+    "tags": [
+      "unity",
+      "training",
+      "night"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoMABAAA4BaJQAAXOFUDd9UAAD++Q5lswwIJncV4yLupBjEDFlnnx8obv8ZErDzAOU+AXAA"
+  },
+  "night-session": {
+    "src": "/images/club/night-session.jpg",
+    "width": 1200,
+    "height": 1600,
+    "alt": "Players listen to instructions under the floodlights at night.",
+    "focus": "50% 60%",
+    "tags": [
+      "unity",
+      "training",
+      "night"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoMABAAA4BaJYgAAubeQ/vPAQAA/vkObKpYdwxNZ0TLcgcumCQT6KEhudVsY4PG2di02+5u2zGgAA=="
+  },
+  "warm-up": {
+    "src": "/images/club/warm-up.jpg",
+    "width": 960,
+    "height": 1280,
+    "alt": "Players warm up with footballs before a session.",
+    "focus": "50% 50%",
+    "tags": [
+      "training"
+    ],
+    "blurDataURL": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMABAAA4BaJZQCdADydNXxAAD+xf1EchzveO9orWU99WsiM+b34eZjiluId+CmJ84J2PBGsvXI7xX2InEevf1NQR4NV3xYAAA="
+  }
+}

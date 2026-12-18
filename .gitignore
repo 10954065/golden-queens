@@ -40,6 +40,7 @@ AGENTS.md
 /test-results/
 /blob-report/
 /playwright/.cache/
+/.playwright-mcp/
 
 # next.js
 /.next/
