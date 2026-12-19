@@ -8,6 +8,7 @@ export const CACHE_TAGS = {
   staff: "staff",
   fixtures: "fixtures",
   articles: "articles",
+  milestones: "club-milestones",
   media: "media",
   galleries: "galleries",
   settings: "site-settings",

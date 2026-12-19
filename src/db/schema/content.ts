@@ -51,6 +51,39 @@ export const articles = pgTable(
   ],
 );
 
+/** The club was founded in 2026; no milestone can predate it. */
+export const CLUB_FOUNDING_YEAR = 2026;
+
+/**
+ * Confirmed milestones for the editorial timeline on /club. The founding
+ * itself comes from the official backstory and is built into the page; this
+ * table holds later milestones, which the club publishes only once confirmed.
+ * `month` is optional because many milestones are known only by year.
+ */
+export const clubMilestones = pgTable(
+  "club_milestones",
+  {
+    id: id(),
+    year: integer("year").notNull(),
+    month: integer("month"),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    status: contentStatus("status").notNull().default("draft"),
+    publishedAt: tstz("published_at"),
+    isDemo: isDemo(),
+    ...timestamps,
+  },
+  (t) => [
+    index("club_milestones_listing_idx").on(t.status, t.year, t.month),
+    // Inlined as a literal: DDL cannot take bound parameters.
+    check("club_milestones_year_check", sql`${t.year} >= ${sql.raw(String(CLUB_FOUNDING_YEAR))}`),
+    check("club_milestones_month_check", sql`${t.month} IS NULL OR ${t.month} BETWEEN 1 AND 12`),
+    check("club_milestones_published_at_check", sql`${t.status} <> 'published' OR ${t.publishedAt} IS NOT NULL`),
+  ],
+);
+
 export type NewsCategory = typeof newsCategories.$inferSelect;
+export type ClubMilestone = typeof clubMilestones.$inferSelect;
 export type Article = typeof articles.$inferSelect;
 export type NewArticle = typeof articles.$inferInsert;

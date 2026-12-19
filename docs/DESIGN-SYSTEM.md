@@ -138,6 +138,12 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
    hydration mismatch. Cancel motion in CSS instead (e.g.
    `motion-reduce:transform-none!` beats Motion's inline transform). Reading it
    inside an effect, as `Counter` does, is fine.
+6. Put the in-view trigger on an element that is visible *before* it
+   animates. A line masked by `overflow-hidden` and translated below its mask
+   is almost entirely out of view, so `whileInView` on the line itself can
+   fail to fire (most often on mobile). `TextReveal` observes the unclipped
+   wrapper and drives each line through variants with a `custom` index for
+   the stagger.
 
 ---
 
@@ -154,6 +160,20 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `Crest`, `CrownMark`, `Wordmark` | `components/brand/*` | Brand marks. When `CrownMark` is a clipped watermark, place the clip between the points and the base bars (viewBox y 34–37) so no sliver of a bar shows at the edge |
 | `DemoBadge` | `components/feedback/demo-badge.tsx` | Dashed "Demonstration content" pill — mandatory on every card rendering an `is_demo` record |
 | `FormationPitch` | `components/club/formation-pitch.tsx` | Interactive planned 4-3-3: phase tabs (roving tabindex, arrow/Home/End keys), position markers (`aria-pressed`), live role panel. Always captioned as the *planned* model |
+| `PitchMarkings` | `components/club/pitch-markings.tsx` | Decorative pitch lines (`aria-hidden`) shared by `FormationPitch` and the static mini formation in `IdentityTeaser` |
+| `OnThisPage` | `components/sections/on-this-page.tsx` | Pill links to the sections of a long page, passed as `PageHero` children. Each anchor must match a section `id` |
+| `ClubTimeline` | `components/club/club-timeline.tsx` | Editorial timeline: the founding entry (2026, from the backstory), then milestones published in `club_milestones`, then an open "next chapter" entry. Never add a milestone in code |
+| `JsonLd` | `components/seo/json-ld.tsx` | Renders structured data with `<` escaped. Only pass server-built objects (e.g. `breadcrumbJsonLd`), never user input or unverified claims |
+| `valueIcons` | `components/club/value-icons.ts` | The single icon mapping for the four club values. Use it everywhere a value is shown |
+
+Page metadata comes from `pageMetadata({ title, description, path })` in
+[`src/lib/seo.ts`](../src/lib/seo.ts), which sets the canonical URL, Open
+Graph and Twitter fields together. A page's `openGraph` replaces the root
+layout's rather than merging with it, so always use the helper.
+
+Club copy lives in [`src/content/club.ts`](../src/content/club.ts). Wording
+taken from the backstory is kept verbatim; anything restated (for example
+the mission line) is marked in a comment for the club to confirm.
 | `SpamGuardFields` | `components/forms/spam-guard-fields.tsx` | Honeypot + fill-time fields for every public form; pair with `inspectSubmission()` server-side |
 | `NewsletterSignup` | `features/newsletter/components/newsletter-signup.tsx` | Footer sign-up (dark surface). `id="newsletter"` is the anchor for "get news by email" links across the site |
 
@@ -173,4 +193,8 @@ The design system includes rules about *what* may be shown:
 - Stock or training photography is never captioned as identifying a named
   Golden Queens player.
 - The planned 4-3-3 model and the club's vision are presented as
-  ambitions, not achievements.
+  ambitions, not achievements. Each ambition card carries an "Ambition"
+  label, and the 4-3-3 carries a "Planned playing model" pill.
+- The club timeline shows only confirmed milestones. Apart from the
+  founding, every entry comes from the database, and demonstration
+  milestones show `DemoBadge`.

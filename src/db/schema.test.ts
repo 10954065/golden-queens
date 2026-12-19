@@ -7,6 +7,7 @@ import {
   academyApplications,
   articles,
   auditLogs,
+  clubMilestones,
   fixtures,
   galleries,
   galleryItems,
@@ -189,6 +190,34 @@ describe("articles", () => {
       testDb.db.insert(articles).values({ slug: "no-date", title: "No date", status: "published" }),
       "articles_published_at_check",
     );
+  });
+});
+
+describe("club milestones", () => {
+  it("rejects milestones dated before the club was founded", async () => {
+    await expectViolation(
+      testDb.db.insert(clubMilestones).values({ year: 2025, title: "Too early" }),
+      "club_milestones_year_check",
+    );
+  });
+
+  it("rejects impossible months", async () => {
+    await expectViolation(
+      testDb.db.insert(clubMilestones).values({ year: 2026, month: 13, title: "Bad month" }),
+      "club_milestones_month_check",
+    );
+  });
+
+  it("requires a publication date for published milestones", async () => {
+    await expectViolation(
+      testDb.db.insert(clubMilestones).values({ year: 2026, title: "No date", status: "published" }),
+      "club_milestones_published_at_check",
+    );
+  });
+
+  it("stores a year-only milestone as a draft by default", async () => {
+    const [row] = await testDb.db.insert(clubMilestones).values({ year: 2026, title: "Year only" }).returning();
+    expect(row).toMatchObject({ month: null, status: "draft", isDemo: false });
   });
 });
 

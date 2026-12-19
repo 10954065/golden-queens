@@ -19,7 +19,16 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text-summary", "text", "html"],
-      include: ["src/lib/**/*.ts", "src/db/**/*.ts", "src/config/**/*.ts", "src/components/**/*-utils.ts"],
+      // Feature repositories hold the public-visibility rules (published only, scheduled
+      // publishing, demo flags), so they are measured; `queries.ts` and `actions.ts` are
+      // Next cache/server-action wiring and need the framework runtime.
+      include: [
+        "src/lib/**/*.ts",
+        "src/db/**/*.ts",
+        "src/config/**/*.ts",
+        "src/components/**/*-utils.ts",
+        "src/features/**/{repository,service,handlers,links,schema}.ts",
+      ],
       // fonts/utils are framework wiring; motion holds animation timing constants only.
       exclude: ["src/**/*.test.ts", "src/test/**", "src/lib/fonts.ts", "src/lib/utils.ts", "src/lib/motion.ts"],
       thresholds: { lines: 80, functions: 80, statements: 80, branches: 75 },

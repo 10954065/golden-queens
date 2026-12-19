@@ -45,6 +45,19 @@ export function formatLongDate(date: Date): string {
   return longDate.format(date);
 }
 
+const monthName = new Intl.DateTimeFormat(LOCALE, { month: "long", timeZone: "UTC" });
+
+/** "March 2026", or just "2026" when only the year is known. */
+export function formatMilestoneDate(year: number, month: number | null): string {
+  if (month == null) return String(year);
+  return `${monthName.format(new Date(Date.UTC(year, month - 1, 1)))} ${year}`;
+}
+
+/** Machine-readable `<time dateTime>` value for a year or year-month ("2026", "2026-03"). */
+export function toMilestoneDateTime(year: number, month: number | null): string {
+  return month == null ? String(year) : `${year}-${String(month).padStart(2, "0")}`;
+}
+
 /** Machine-readable value for <time dateTime>. */
 export function toIsoString(date: Date): string {
   return date.toISOString();

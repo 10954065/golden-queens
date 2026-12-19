@@ -1,16 +1,15 @@
-import { BookOpen, HeartHandshake, Sprout, Users } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { valueIcons } from "@/components/club/value-icons";
 import { ClubPhoto } from "@/components/media/club-photo";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { siteConfig, type ClubValue } from "@/config/site";
 import type { PhotoSlug } from "@/lib/photos";
 
-const pillarArt: Record<ClubValue["key"], { icon: LucideIcon; photo: PhotoSlug }> = {
-  development: { icon: Sprout, photo: "cone-drill" },
-  education: { icon: BookOpen, photo: "group-session" },
-  welfare: { icon: HeartHandshake, photo: "stretching" },
-  unity: { icon: Users, photo: "night-huddle" },
+const pillarPhotos: Record<ClubValue["key"], PhotoSlug> = {
+  development: "cone-drill",
+  education: "group-session",
+  welfare: "stretching",
+  unity: "night-huddle",
 };
 
 /** The club's four confirmed values, as cinematic photo cards. */
@@ -31,7 +30,8 @@ export function Pillars() {
 
         <ol className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {siteConfig.values.map((value, index) => {
-            const { icon: Icon, photo } = pillarArt[value.key];
+            const Icon = valueIcons[value.key];
+            const photo = pillarPhotos[value.key];
             return (
               <Reveal
                 as="li"

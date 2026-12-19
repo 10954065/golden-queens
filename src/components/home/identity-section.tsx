@@ -26,7 +26,12 @@ export function IdentitySection() {
                 Proactive. Purposeful. <span className="text-gold-300">Together.</span>
               </>
             }
-            lead="Golden Queens is building towards a planned 4-3-3 playing model: press high, defend collectively and build play through short, purposeful passing."
+            lead={
+              <>
+                Golden Queens is building towards a planned <span className="whitespace-nowrap">4-3-3</span> playing model: press high, defend
+                collectively and build play through short, purposeful passing.
+              </>
+            }
           />
           <Reveal delay={0.1} className="lg:col-span-5">
             <p className="leading-relaxed text-navy-100">

@@ -45,7 +45,7 @@ add a new one instead.
 | `auth.ts` | `users`, `sessions` | Roles: `super_admin`, `content_admin`, `editor`. Sessions are keyed by the SHA-256 of the cookie token |
 | `media.ts` | `media_assets`, `galleries`, `gallery_items` | Images via a storage driver; videos as provider embeds |
 | `team.ts` | `players`, `staff` | No dates of birth or contact details. Publishing requires recorded consent (DB check) |
-| `content.ts` | `news_categories`, `articles` | Markdown bodies; published articles require a publication date |
+| `content.ts` | `news_categories`, `articles`, `club_milestones` | Markdown bodies; published articles and milestones require a publication date |
 | `matches.ts` | `competitions`, `fixtures`, `fixture_events` | Statuses: scheduled, live, completed, postponed, cancelled. Completed matches require a score |
 | `submissions.ts` | `academy_applications`, `partnership_enquiries`, `contact_messages`, `newsletter_subscribers` | **Private personal data** — admin-only, never exposed publicly |
 | `system.ts` | `site_settings`, `audit_logs`, `rate_limits` | Editable settings, append-only audit trail, throttling counters |
@@ -75,6 +75,10 @@ add a new one instead.
 - Deleting an admin account never deletes the content or submissions they
   touched (`ON DELETE SET NULL`). Only sessions, gallery items and match
   events cascade with their parent record.
+- Club milestones cannot predate the founding: `year >= 2026`, and `month`
+  is either empty (year-only milestone) or 1–12. The About page timeline
+  lists only published milestones whose `published_at` has passed, capped at
+  100 rows.
 - Every content table has `is_demo`; demonstration records are always
   labelled on the public site.
 
