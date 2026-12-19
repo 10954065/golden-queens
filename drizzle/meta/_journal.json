@@ -29,6 +29,20 @@
       "when": 1797694209452,
       "tag": "0003_player_profile_details",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797714480363,
+      "tag": "0004_match_centre",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797717227484,
+      "tag": "0005_event_subject_check",
+      "breakpoints": true
     }
   ]
 }

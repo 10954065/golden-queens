@@ -46,7 +46,7 @@ add a new one instead.
 | `media.ts` | `media_assets`, `galleries`, `gallery_items` | Images via a storage driver; videos as provider embeds |
 | `team.ts` | `players`, `staff` | No dates of birth or contact details. Publishing requires recorded consent (DB check). Profile text: `bio`, `football_background`, `development_focus` (all optional) |
 | `content.ts` | `news_categories`, `articles`, `club_milestones` | Markdown bodies; published articles and milestones require a publication date |
-| `matches.ts` | `competitions`, `fixtures`, `fixture_events` | Statuses: scheduled, live, completed, postponed, cancelled. Completed matches require a score |
+| `matches.ts` | `competitions`, `competition_standings`, `fixtures`, `fixture_events`, `fixture_squad_members` | Statuses: scheduled, live, completed, postponed, cancelled. Completed matches require a score. Each fixture has a URL slug (`/fixtures/<slug>`) |
 | `submissions.ts` | `academy_applications`, `partnership_enquiries`, `contact_messages`, `newsletter_subscribers` | **Private personal data** — admin-only, never exposed publicly |
 | `system.ts` | `site_settings`, `audit_logs`, `rate_limits` | Editable settings, append-only audit trail, throttling counters |
 
@@ -73,11 +73,27 @@ add a new one instead.
 - An academy application must carry data-processing and safeguarding
   consent; when a guardian consents, guardian name and phone are required.
 - Deleting an admin account never deletes the content or submissions they
-  touched (`ON DELETE SET NULL`). Only sessions, gallery items and match
-  events cascade with their parent record.
+  touched (`ON DELETE SET NULL`). Only rows that cannot exist without their
+  parent cascade: sessions, gallery items, match events, matchday squad
+  entries (with their fixture or player) and table rows (with their
+  competition).
 - Player and staff slugs must be URL-safe (`^[a-z0-9]+(-[a-z0-9]+)*$`, the
   same pattern as `src/lib/slug.ts`, migration `0003`). Player slugs may not
   be `staff`, which would shadow the fixed `/team/staff` route.
+- Fixture slugs are unique and URL-safe, and may not be `results` or
+  `tables`, which would shadow `/fixtures/results` and `/fixtures/tables`
+  (migration `0004`). Competition slugs use the same pattern. Migration
+  `0004` gives any existing fixture a `match-<id>` slug before the column
+  becomes required.
+- A competition table can only be `published` with a `standings_as_of`
+  date. Table rows are unique per team, at most one row per competition is
+  Golden Queens, positions start at 1, no count is negative and
+  `won + drawn + lost = played`.
+- A matchday squad lists a player once per fixture, has at most one
+  captain, and shirt numbers are 1 to 99.
+- A match event names its subject either through a linked player or a
+  typed `subject_name`, never both (migration `0005`). Typed names are for
+  opposition players only.
 - Club milestones cannot predate the founding: `year >= 2026`, and `month`
   is either empty (year-only milestone) or 1–12. The About page timeline
   lists only published milestones whose `published_at` has passed, capped at
@@ -108,6 +124,40 @@ add a new one instead.
   wording must say so. Player and staff photos need meaningful `alt_text`.
 - Pages that list demonstration records (`/team`, `/team/staff`, a demo
   profile) are `noindex` via `withDemoRobots()` in `src/lib/seo.ts`.
+
+### Public match queries
+
+- `/fixtures` lists published fixtures that are not completed and either
+  postponed or kicking off no more than three hours ago (`LIVE_WINDOW_MS`).
+  `/fixtures/results` lists published fixtures that are completed, or past
+  that window and not postponed. The two lists never overlap and together
+  cover every published fixture; a past match without a confirmed score
+  shows "Result to follow" rather than a guessed result.
+- A match report is linked only when its article is published and its
+  `published_at` has passed. Opponent crests appear only from assets with
+  `usage_consent_confirmed`; otherwise the opponent's initials are shown.
+- Match pages name a Golden Queens player only through a linked public
+  profile (published, consented, `published_at` passed). A real fixture
+  never names a demo player. Events for a Golden Queens player without a
+  public profile show the team name only; `subject_name` is for opposition
+  players. Matchday squads list only public profiles and say when others
+  are not listed. A linked player counts only on events whose subject is a
+  club player, and an event's note is withheld when the event is linked to
+  a player who cannot be named.
+- Demo flags never mix: a match names only players with the same `is_demo`
+  value, a report links only when its demo flag matches the match, and a
+  match in a demonstration competition is treated as demonstration content.
+- Free text (`note`, `status_note`, `ticket_info`, table notes) is
+  published as written. The admin forms must tell editors never to name a
+  player there; use the player link instead.
+- `/fixtures/tables` shows only competitions whose table is `published`,
+  with the as-of date and source the organiser supplied. Tables are
+  entered as supplied, never calculated from our own results.
+- `SportsEvent` structured data is emitted only for non-demo fixtures, and
+  a location only when a venue is recorded.
+- Match reads are tagged `fixtures`, `players`, `media` and `articles`.
+  Admin mutations to fixtures, events, squads, competitions or tables must
+  call `updateTag(CACHE_TAGS.fixtures)`.
 
 ### Privacy
 

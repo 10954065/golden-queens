@@ -132,22 +132,22 @@ describe("match centre", () => {
       .returning({ id: articles.id });
 
     await testDb.db.insert(fixtures).values([
-      { opponentName: "Later FC", kickoffAt: new Date("2027-01-20T15:00:00Z"), publishStatus: "published" },
+      { slug: "later-fc", opponentName: "Later FC", kickoffAt: new Date("2027-01-20T15:00:00Z"), publishStatus: "published" },
       {
-        opponentName: "Next FC",
+        slug: "next-fc", opponentName: "Next FC",
         kickoffAt: new Date("2027-01-10T15:00:00Z"),
         publishStatus: "published",
         competitionId: league?.id,
       },
-      { opponentName: "Hidden FC", kickoffAt: new Date("2027-01-05T15:00:00Z"), publishStatus: "draft" },
+      { slug: "hidden-fc", opponentName: "Hidden FC", kickoffAt: new Date("2027-01-05T15:00:00Z"), publishStatus: "draft" },
       {
-        opponentName: "Postponed FC",
+        slug: "postponed-fc", opponentName: "Postponed FC",
         kickoffAt: new Date("2027-01-06T15:00:00Z"),
         publishStatus: "published",
         status: "postponed",
       },
       {
-        opponentName: "Old FC",
+        slug: "old-fc", opponentName: "Old FC",
         kickoffAt: new Date("2026-11-01T15:00:00Z"),
         publishStatus: "published",
         status: "completed",
@@ -156,7 +156,7 @@ describe("match centre", () => {
         reportArticleId: report?.id,
       },
       {
-        opponentName: "Older FC",
+        slug: "older-fc", opponentName: "Older FC",
         kickoffAt: new Date("2026-10-01T15:00:00Z"),
         publishStatus: "published",
         status: "completed",
@@ -168,13 +168,13 @@ describe("match centre", () => {
     const next = await findNextFixture(testDb.db, now);
     const latest = await findLatestResult(testDb.db, now);
 
-    expect(next).toMatchObject({ opponentName: "Next FC", competition: { name: "Regional League", shortName: "RL" } });
-    expect(latest).toMatchObject({ opponentName: "Old FC", goalsFor: 2, goalsAgainst: 1, reportSlug: "report" });
+    expect(next).toMatchObject({ slug: "next-fc", opponentName: "Next FC", competition: { name: "Regional League", shortName: "RL" } });
+    expect(latest).toMatchObject({ slug: "old-fc", opponentName: "Old FC", goalsFor: 2, goalsAgainst: 1, reportSlug: "report" });
   });
 
   it("keeps a match that kicked off recently as the next fixture while it may be live", async () => {
     await testDb.db.insert(fixtures).values({
-      opponentName: "Live FC",
+      slug: "live-fc", opponentName: "Live FC",
       kickoffAt: new Date(now.getTime() - 60 * 60 * 1000),
       publishStatus: "published",
       status: "live",
@@ -196,7 +196,7 @@ describe("match centre", () => {
       })
       .returning({ id: articles.id });
     await testDb.db.insert(fixtures).values({
-      opponentName: "Report FC",
+      slug: "report-fc", opponentName: "Report FC",
       kickoffAt: past,
       publishStatus: "published",
       status: "completed",
@@ -205,7 +205,7 @@ describe("match centre", () => {
       reportArticleId: scheduled?.id,
     });
 
-    expect(await findLatestResult(testDb.db, now)).toMatchObject({ opponentName: "Report FC", reportSlug: null });
+    expect(await findLatestResult(testDb.db, now)).toMatchObject({ slug: "report-fc", opponentName: "Report FC", reportSlug: null });
   });
 
   it("returns null when nothing is published", async () => {

@@ -8,6 +8,9 @@ import {
   articles,
   auditLogs,
   clubMilestones,
+  competitionStandings,
+  competitions,
+  fixtureSquadMembers,
   fixtures,
   galleries,
   galleryItems,
@@ -173,8 +176,8 @@ describe("fixtures", () => {
     const rows = await testDb.db
       .insert(fixtures)
       .values([
-        { ...baseFixture, status: "postponed", statusNote: "Waterlogged pitch" },
-        { ...baseFixture, status: "cancelled" },
+        { ...baseFixture, slug: "postponed-match", status: "postponed", statusNote: "Waterlogged pitch" },
+        { ...baseFixture, slug: "cancelled-match", status: "cancelled" },
       ])
       .returning();
 
@@ -183,22 +186,150 @@ describe("fixtures", () => {
 
   it("requires a full score before a match can be marked completed", async () => {
     await expectViolation(
-      testDb.db.insert(fixtures).values({ ...baseFixture, status: "completed", goalsFor: 2 }),
+      testDb.db.insert(fixtures).values({ ...baseFixture, slug: "half-score", status: "completed", goalsFor: 2 }),
       "fixtures_completed_score_check",
     );
   });
 
   it("refuses a score on a match that has not been played", async () => {
     await expectViolation(
-      testDb.db.insert(fixtures).values({ ...baseFixture, status: "scheduled", goalsFor: 1, goalsAgainst: 0 }),
+      testDb.db.insert(fixtures).values({ ...baseFixture, slug: "unplayed-score", status: "scheduled", goalsFor: 1, goalsAgainst: 0 }),
       "fixtures_unplayed_score_check",
     );
   });
 
   it("rejects negative scores", async () => {
     await expectViolation(
-      testDb.db.insert(fixtures).values({ ...baseFixture, status: "completed", goalsFor: -1, goalsAgainst: 0 }),
+      testDb.db.insert(fixtures).values({ ...baseFixture, slug: "negative-score", status: "completed", goalsFor: -1, goalsAgainst: 0 }),
       "fixtures_score_check",
+    );
+  });
+
+  it("only accepts URL-safe slugs", async () => {
+    await expectViolation(
+      testDb.db.insert(fixtures).values({ ...baseFixture, slug: "Bad Slug" }),
+      "fixtures_slug_check",
+    );
+  });
+
+  it("reserves slugs that would shadow fixed /fixtures routes", async () => {
+    for (const slug of ["results", "tables"]) {
+      await expectViolation(testDb.db.insert(fixtures).values({ ...baseFixture, slug }), "fixtures_slug_check");
+    }
+  });
+
+  it("gives every match a unique slug", async () => {
+    await testDb.db.insert(fixtures).values({ ...baseFixture, slug: "2026-09-12-opponent-fc" });
+    await expectViolation(
+      testDb.db.insert(fixtures).values({ ...baseFixture, slug: "2026-09-12-opponent-fc" }),
+      "fixtures_slug_key",
+    );
+  });
+});
+
+describe("competitions and tables", () => {
+  async function insertCompetition(slug: string) {
+    const [row] = await testDb.db
+      .insert(competitions)
+      .values({ slug, name: `Competition ${slug}`, isDemo: true })
+      .returning({ id: competitions.id, standingsStatus: competitions.standingsStatus });
+    if (!row) throw new Error("competition insert failed");
+    return row;
+  }
+
+  const baseRow = { teamName: "Team A", position: 1, played: 3, won: 2, drawn: 1, lost: 0, points: 7 };
+
+  it("keeps a new table as a draft", async () => {
+    expect((await insertCompetition("draft-table")).standingsStatus).toBe("draft");
+  });
+
+  it("only accepts URL-safe competition slugs", async () => {
+    await expectViolation(
+      testDb.db.insert(competitions).values({ slug: "Regional League", name: "Regional League" }),
+      "competitions_slug_check",
+    );
+  });
+
+  it("requires the date a published table was correct on", async () => {
+    await expectViolation(
+      testDb.db.insert(competitions).values({ slug: "undated-table", name: "Undated", standingsStatus: "published" }),
+      "competitions_standings_as_of_check",
+    );
+  });
+
+  it("requires wins, draws and losses to add up to games played", async () => {
+    const competition = await insertCompetition("sum-check");
+    await expectViolation(
+      testDb.db.insert(competitionStandings).values({ ...baseRow, competitionId: competition.id, played: 4 }),
+      "competition_standings_played_check",
+    );
+  });
+
+  it("rejects negative counts and positions below one", async () => {
+    const competition = await insertCompetition("count-check");
+    await expectViolation(
+      testDb.db.insert(competitionStandings).values({ ...baseRow, competitionId: competition.id, goalsAgainst: -1 }),
+      "competition_standings_counts_check",
+    );
+    await expectViolation(
+      testDb.db.insert(competitionStandings).values({ ...baseRow, competitionId: competition.id, position: 0 }),
+      "competition_standings_position_check",
+    );
+  });
+
+  it("lists each team once and Golden Queens at most once per table", async () => {
+    const competition = await insertCompetition("unique-check");
+    await testDb.db
+      .insert(competitionStandings)
+      .values({ ...baseRow, competitionId: competition.id, teamName: "Golden Queens", isGoldenQueens: true });
+    await expectViolation(
+      testDb.db.insert(competitionStandings).values({ ...baseRow, competitionId: competition.id, teamName: "Golden Queens" }),
+      "competition_standings_team_key",
+    );
+    await expectViolation(
+      testDb.db
+        .insert(competitionStandings)
+        .values({ ...baseRow, competitionId: competition.id, teamName: "Golden Queens SC", isGoldenQueens: true }),
+      "competition_standings_club_key",
+    );
+  });
+});
+
+describe("matchday squads", () => {
+  async function setUp(slug: string) {
+    const [fixture] = await testDb.db
+      .insert(fixtures)
+      .values({ slug, opponentName: "Opponent FC", kickoffAt: new Date("2026-09-12T15:00:00Z"), isDemo: true })
+      .returning({ id: fixtures.id });
+    const [first, second] = await testDb.db
+      .insert(players)
+      .values([
+        { ...basePlayer, slug: `${slug}-first` },
+        { ...basePlayer, slug: `${slug}-second` },
+      ])
+      .returning({ id: players.id });
+    if (!fixture || !first || !second) throw new Error("set-up insert failed");
+    return { fixtureId: fixture.id, first: first.id, second: second.id };
+  }
+
+  it("lists a player once per match and allows one captain", async () => {
+    const { fixtureId, first, second } = await setUp("squad-unique");
+    await testDb.db.insert(fixtureSquadMembers).values({ fixtureId, playerId: first, isCaptain: true });
+    await expectViolation(
+      testDb.db.insert(fixtureSquadMembers).values({ fixtureId, playerId: first, role: "substitute" }),
+      "fixture_squad_members_player_key",
+    );
+    await expectViolation(
+      testDb.db.insert(fixtureSquadMembers).values({ fixtureId, playerId: second, isCaptain: true }),
+      "fixture_squad_members_captain_key",
+    );
+  });
+
+  it("rejects impossible shirt numbers", async () => {
+    const { fixtureId, first } = await setUp("squad-shirt");
+    await expectViolation(
+      testDb.db.insert(fixtureSquadMembers).values({ fixtureId, playerId: first, shirtNumber: 100 }),
+      "fixture_squad_members_shirt_check",
     );
   });
 });
@@ -406,7 +537,10 @@ describe("referential rules", () => {
     const cascading = foreignKeys.filter((fk) => fk.onDelete === "cascade").map((fk) => fk.link);
 
     expect(cascading.sort()).toEqual([
+      "competition_standings.competition_id",
       "fixture_events.fixture_id",
+      "fixture_squad_members.fixture_id",
+      "fixture_squad_members.player_id",
       "gallery_items.gallery_id",
       "gallery_items.media_id",
       "sessions.user_id",

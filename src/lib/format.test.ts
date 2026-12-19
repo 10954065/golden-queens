@@ -4,7 +4,10 @@ import {
   formatLongDate,
   formatMatchDay,
   formatMilestoneDate,
+  formatMonthHeading,
   formatMonthYear,
+  matchDayParts,
+  toClubIsoDate,
   toIsoString,
   toMilestoneDateTime,
 } from "./format";
@@ -25,6 +28,16 @@ describe("date formatting", () => {
   it("formats long dates and ISO values", () => {
     expect(formatLongDate(lateKickoff)).toBe("31 December 2026");
     expect(toIsoString(lateKickoff)).toBe("2026-12-31T23:30:00.000Z");
+  });
+
+  it("splits match days into parts for date blocks", () => {
+    expect(matchDayParts(lateKickoff)).toEqual({ weekday: "Thu", day: "31", month: "Dec", year: "2026" });
+  });
+
+  it("gives month headings and calendar dates in the club time zone", () => {
+    expect(formatMonthHeading(lateKickoff)).toBe("December 2026");
+    expect(toClubIsoDate(lateKickoff)).toBe("2026-12-31");
+    expect(toClubIsoDate(new Date("2027-01-05T00:15:00Z"))).toBe("2027-01-05");
   });
 });
 

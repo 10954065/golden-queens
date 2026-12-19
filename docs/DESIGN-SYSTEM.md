@@ -176,6 +176,13 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `PlayerHero`, `PlayerStory` | `components/squad/player-hero.tsx`, `player-story.tsx` | Profile hero (facts `dl`, giant outlined number) and the Biography / Football background / Development sections. Empty sections are omitted; the match record appears only when published match events exist |
 | `StaffProfileCard`, `TechnicalTeam` | `components/team/*` | Staff grouped by department (coaching first) with bio and qualifications exactly as entered; an `EmptyState` until appointments are published |
 | `NotFoundContent` | `components/feedback/not-found-content.tsx` | The 404 panel without chrome. `app/not-found.tsx` wraps it in header and footer for unmatched URLs; `app/(site)/not-found.tsx` renders it inside the site layout when a page calls `notFound()` |
+| `FilterPills` | `components/ui/filter-pills.tsx` | Native radio pills shared by the squad and fixture browsers. Counts are optional |
+| `MatchCentreNav` | `components/fixtures/match-centre-nav.tsx` | Fixtures / Results / Tables tabs under each match centre hero, with `aria-current` on the open tab |
+| `FixtureFeatureCard` | `components/fixtures/fixture-feature-card.tsx` | Dark spotlight card for the next match or latest result (homepage and `/fixtures`). Links to the match page and, when one is published, the report |
+| `FixtureRow`, `FixtureBrowser` | `components/fixtures/fixture-row.tsx`, `fixture-browser.tsx` | Light match cards grouped by month (Ghana time). Competition filter pills appear only when more than one competition is listed; URL state `?competition=`. Each card is one stretched link to `/fixtures/[slug]` |
+| `TeamCrest`, `MatchStateBadge`, `OutcomeBadge` | `components/fixtures/team-crest.tsx`, `match-badges.tsx` | Club crest, or a consented opponent crest, or initials. Badges show live, postponed, cancelled and "result to follow"; W/D/L letters always carry the full word for screen readers |
+| `MatchHero`, `MatchTimeline`, `MatchdaySquad`, `MatchFacts`, `MatchReportCard` | `components/fixtures/*` | The match page. The scoreboard is visual only, with an `sr-only` heading and score sentence. Timeline and squad name Golden Queens players only through public profiles; empty sections are omitted |
+| `StandingsTable` | `components/fixtures/standings-table.tsx` | A competition table exactly as supplied, with its as-of date and source. The Golden Queens row is highlighted; GF/GA hide below `sm` |
 
 Page metadata comes from `pageMetadata({ title, description, path })` in
 [`src/lib/seo.ts`](../src/lib/seo.ts), which sets the canonical URL, Open

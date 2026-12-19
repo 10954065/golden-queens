@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Search, X } from "lucide-react";
-import { cn } from "cn";
 import { Reveal } from "@/components/motion/reveal";
+import { FilterPills, type FilterOption } from "@/components/ui/filter-pills";
 import { POSITION_GROUP_LABELS, POSITION_ORDER, SQUAD_LABELS } from "@/features/players/labels";
 import type { PlayerCard } from "@/features/players/repository";
 import { SquadPlayerCard } from "./player-card";
@@ -20,59 +20,6 @@ import {
   type SquadFilter,
   type SquadFilters,
 } from "./squad-filter-utils";
-
-type Option<T extends string> = { value: T; label: string; count?: number };
-
-/** Native radios styled as pills: arrow keys, labels and form semantics come for free. */
-function FilterPills<T extends string>({
-  legend,
-  name,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  options: readonly Option<T>[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="sr-only">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-display text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200",
-              "border-navy-950/15 text-navy-900 hover:border-navy-950/40",
-              "has-checked:border-navy-950 has-checked:bg-navy-950 has-checked:text-ivory-50",
-              "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-500",
-            )}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="sr-only"
-            />
-            {option.label}
-            {option.count != null ? (
-              <span className="tabular-nums opacity-60">
-                <span className="sr-only">(</span>
-                {option.count}
-                <span className="sr-only">)</span>
-              </span>
-            ) : null}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 /**
  * Filterable, searchable squad. The server-rendered HTML always lists the
@@ -100,7 +47,7 @@ export function SquadBrowser({ players }: { players: readonly PlayerCard[] }) {
   const visible = useMemo(() => filterSquad(players, filters), [players, filters]);
   const groups = useMemo(() => groupByPosition(visible), [visible]);
 
-  const positionOptions = useMemo<Option<PositionFilter>[]>(() => {
+  const positionOptions = useMemo<FilterOption<PositionFilter>[]>(() => {
     const pool = filterSquad(players, { ...filters, position: "all" });
     return [
       { value: "all", label: "All", count: pool.length },
@@ -112,7 +59,7 @@ export function SquadBrowser({ players }: { players: readonly PlayerCard[] }) {
     ];
   }, [players, filters]);
 
-  const squadOptions: Option<SquadFilter>[] = [
+  const squadOptions: FilterOption<SquadFilter>[] = [
     { value: "all", label: "All squads" },
     ...squads.map((squad) => ({ value: squad, label: SQUAD_LABELS[squad] })),
   ];

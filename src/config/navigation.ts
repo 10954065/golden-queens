@@ -46,7 +46,8 @@ export const mainNav: readonly NavItem[] = [
     href: "/fixtures",
     children: [
       { label: "Upcoming Fixtures", href: "/fixtures", description: "Confirmed upcoming matches." },
-      { label: "Results", href: "/fixtures?view=results", description: "Confirmed results and match reports." },
+      { label: "Results", href: "/fixtures/results", description: "Confirmed results and match reports." },
+      { label: "Tables", href: "/fixtures/tables", description: "Competition tables as supplied by the organisers." },
     ],
   },
   { label: "News", href: "/news" },

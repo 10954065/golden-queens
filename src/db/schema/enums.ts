@@ -36,6 +36,9 @@ export const fixtureEventKind = pgEnum("fixture_event_kind", [
   "note",
 ]);
 
+/** A player's place in a matchday squad. */
+export const matchdayRole = pgEnum("matchday_role", ["starter", "substitute"]);
+
 export const mediaKind = pgEnum("media_kind", ["image", "video"]);
 
 export const applicationStatus = pgEnum("application_status", [

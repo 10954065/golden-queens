@@ -28,6 +28,8 @@ export default defineConfig({
         "src/config/**/*.ts",
         "src/components/**/*-utils.ts",
         "src/features/**/{repository,service,handlers,links,schema}.ts",
+        // Match centre rules: who may be named, the upcoming/results split, tables, structured data.
+        "src/features/fixtures/{match-detail,standings,presentation,fixture-filters,structured-data}.ts",
       ],
       // fonts/utils are framework wiring; motion holds animation timing constants only.
       exclude: ["src/**/*.test.ts", "src/test/**", "src/lib/fonts.ts", "src/lib/utils.ts", "src/lib/motion.ts"],

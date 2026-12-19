@@ -141,10 +141,14 @@ describe("findPlayerProfile", () => {
 });
 
 describe("getPlayerMatchStats", () => {
+  let fixtureCount = 0;
+
   async function insertFixture(values: Partial<typeof fixtures.$inferInsert> = {}) {
+    fixtureCount += 1;
     const [row] = await testDb.db
       .insert(fixtures)
       .values({
+        slug: `match-${fixtureCount}`,
         opponentName: "Opponents FC",
         kickoffAt: new Date("2026-11-01T15:00:00Z"),
         status: "completed",

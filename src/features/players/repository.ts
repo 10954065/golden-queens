@@ -52,9 +52,9 @@ const squadOrder = sql`CASE ${players.squad} WHEN 'first_team' THEN 0 WHEN 'deve
 /**
  * Published, consented and already due. Consent is checked here as well as by
  * the database constraint, so a query change can never expose a profile
- * without it.
+ * without it. Match pages use the same rule before naming a player.
  */
-function isPublicPlayer(now: Date): SQL {
+export function isPublicPlayer(now: Date): SQL {
   return and(
     eq(players.status, "published"),
     eq(players.publicationConsent, true),

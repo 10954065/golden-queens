@@ -28,11 +28,45 @@ const longDate = new Intl.DateTimeFormat(LOCALE, {
   timeZone: CLUB_TIME_ZONE,
 });
 
+export interface MatchDayParts {
+  weekday: string;
+  day: string;
+  month: string;
+  year: string;
+}
+
+/** { weekday: "Sat", day: "23", month: "Jan", year: "2027" } in the club's time zone. */
+export function matchDayParts(date: Date): MatchDayParts {
+  const parts = matchDay.formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return { weekday: part("weekday"), day: part("day"), month: part("month"), year: part("year") };
+}
+
 /** "Sat 23 Jan 2027", assembled from parts so ICU punctuation differences never leak in. */
 export function formatMatchDay(date: Date): string {
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    matchDay.formatToParts(date).find((p) => p.type === type)?.value ?? "";
-  return `${part("weekday")} ${part("day")} ${part("month")} ${part("year")}`;
+  const { weekday, day, month, year } = matchDayParts(date);
+  return `${weekday} ${day} ${month} ${year}`;
+}
+
+const calendarDate = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: CLUB_TIME_ZONE,
+});
+
+/** "2027-01-23": the calendar date in the club's time zone. */
+export function toClubIsoDate(date: Date): string {
+  const parts = calendarDate.formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+const monthHeading = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric", timeZone: CLUB_TIME_ZONE });
+
+/** "January 2027", for grouping matches by month. */
+export function formatMonthHeading(date: Date): string {
+  return monthHeading.format(date);
 }
 
 /** "15:00 GMT", or "Time TBC" when the kickoff time is not yet confirmed. */

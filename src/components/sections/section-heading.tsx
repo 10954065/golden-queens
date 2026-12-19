@@ -23,7 +23,7 @@ const sizes = {
 } as const;
 
 /**
- * Standard section opener: gold-ruled eyebrow, a heavy Sora headline and an
+ * Standard section opener: a small uppercase eyebrow, a heavy Sora headline and an
  * optional lead paragraph. Colours follow the surrounding surface.
  */
 export function SectionHeading({

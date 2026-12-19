@@ -1,132 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
-import { cn } from "cn";
+import { ArrowRight } from "lucide-react";
 import { Crest } from "@/components/brand/crest";
-import { DemoBadge } from "@/components/feedback/demo-badge";
+import { FixtureFeatureCard } from "@/components/fixtures/fixture-feature-card";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { getMatchCentre } from "@/features/fixtures/queries";
-import type { FixtureSummary } from "@/features/fixtures/repository";
-import { formatKickoffTime, formatMatchDay, toIsoString } from "@/lib/format";
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join("");
-}
-
-function TeamMark({ fixture, side }: { fixture: FixtureSummary; side: "club" | "opponent" }) {
-  if (side === "club") {
-    return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Crest size={64} decorative />
-        <span className="font-display text-sm font-bold uppercase">Golden Queens</span>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      {fixture.opponentCrest ? (
-        <Image
-          src={fixture.opponentCrest.url}
-          alt=""
-          width={64}
-          height={64}
-          className="size-16 object-contain"
-        />
-      ) : (
-        <span
-          aria-hidden
-          className="flex size-16 items-center justify-center rounded-full border border-white/20 bg-white/5 font-display text-lg font-bold text-navy-100"
-        >
-          {initials(fixture.opponentShortName ?? fixture.opponentName)}
-        </span>
-      )}
-      <span className="font-display text-sm font-bold uppercase">{fixture.opponentName}</span>
-    </div>
-  );
-}
-
-function FixtureCard({ fixture, kind }: { fixture: FixtureSummary; kind: "next" | "result" }) {
-  const isAway = fixture.venueSide === "away";
-  const homeGoals = isAway ? fixture.goalsAgainst : fixture.goalsFor;
-  const awayGoals = isAway ? fixture.goalsFor : fixture.goalsAgainst;
-  // A live match whose score has not been entered yet shows "VS", never an invented 0-0.
-  const showScore =
-    (fixture.status === "completed" || fixture.status === "live") && homeGoals != null && awayGoals != null;
-  const label = kind === "next" ? "Next match" : "Latest result";
-  const competition = [fixture.competition?.name, fixture.round].filter(Boolean).join(" · ");
-
-  return (
-    <article
-      aria-label={`${label}: Golden Queens ${isAway ? "away to" : "versus"} ${fixture.opponentName}`}
-      className="relative flex h-full flex-col overflow-hidden rounded-[4px] border border-white/12 bg-navy-900/80 p-7 sm:p-9"
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="eyebrow text-gold-300">{label}</p>
-        {fixture.status === "live" ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-crimson-500 px-2.5 py-0.5 font-display text-[0.62rem] font-bold tracking-[0.14em] text-white uppercase">
-            <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-white" />
-            Live
-          </span>
-        ) : null}
-        {fixture.isDemo ? <DemoBadge /> : null}
-      </div>
-      {competition ? <p className="mt-2 text-sm text-navy-200">{competition}</p> : null}
-
-      <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <TeamMark fixture={fixture} side={isAway ? "opponent" : "club"} />
-        <div className="text-center">
-          {showScore ? (
-            <p className="tabular font-display text-6xl font-extrabold">
-              {homeGoals}
-              <span className="mx-2 text-navy-300">:</span>
-              {awayGoals}
-            </p>
-          ) : (
-            <p className="font-display text-4xl font-extrabold text-navy-200">VS</p>
-          )}
-          {fixture.status === "completed" ? <p className="eyebrow mt-1 text-[0.6rem] text-navy-300">Full time</p> : null}
-        </div>
-        <TeamMark fixture={fixture} side={isAway ? "club" : "opponent"} />
-      </div>
-
-      <dl className="mt-auto grid gap-3 border-t border-white/10 pt-6 text-sm text-navy-100 sm:grid-cols-2">
-        <div>
-          <dt className="sr-only">Date and kickoff</dt>
-          <dd className="flex items-center gap-2.5">
-            <CalendarDays aria-hidden className="size-4 shrink-0 text-gold-400" />
-            <time dateTime={toIsoString(fixture.kickoffAt)}>
-              {formatMatchDay(fixture.kickoffAt)} · {formatKickoffTime(fixture.kickoffAt, fixture.kickoffTimeTbc)}
-            </time>
-          </dd>
-        </div>
-        {fixture.venueName ? (
-          <div>
-            <dt className="sr-only">Venue</dt>
-            <dd className="flex items-center gap-2.5">
-              <MapPin aria-hidden className="size-4 shrink-0 text-gold-400" />
-              {fixture.venueName}
-            </dd>
-          </div>
-        ) : null}
-      </dl>
-      {fixture.statusNote ? <p className="mt-4 text-sm text-navy-200">{fixture.statusNote}</p> : null}
-      {kind === "result" && fixture.reportSlug ? (
-        <Link
-          href={`/news/${fixture.reportSlug}`}
-          className="mt-5 inline-flex items-center gap-2 font-display text-xs font-semibold tracking-[0.16em] text-gold-300 uppercase hover:text-gold-200"
-        >
-          Read the match report <ArrowRight aria-hidden className="size-3.5" />
-        </Link>
-      ) : null}
-    </article>
-  );
-}
 
 function PendingCard({ title, body }: { title: string; body: string }) {
   return (
@@ -209,17 +87,17 @@ export async function MatchCentre() {
           }
         />
         {hasData ? (
-          <div className={cn("mt-14 grid gap-4 lg:grid-cols-2")}>
+          <div className="mt-14 grid gap-4 lg:grid-cols-2">
             <Reveal>
               {next ? (
-                <FixtureCard fixture={next} kind="next" />
+                <FixtureFeatureCard fixture={next} label="Next match" />
               ) : (
                 <PendingCard title="Next fixture to be announced" body="The next confirmed match will appear here." />
               )}
             </Reveal>
             <Reveal delay={0.08}>
               {latest ? (
-                <FixtureCard fixture={latest} kind="result" />
+                <FixtureFeatureCard fixture={latest} label="Latest result" />
               ) : (
                 <PendingCard title="No results yet" body="Results will be published here after each confirmed match." />
               )}
