@@ -11,7 +11,7 @@ export function SiteHeader() {
   return (
     <HeaderShell>
       <div className="relative container-wide flex h-full items-center justify-between gap-4">
-        <Link href="/" className="group flex items-center gap-3" aria-label="Golden Queens Sporting Club — home">
+        <Link href="/" className="group flex items-center gap-3" aria-label="Golden Queens Sporting Club home page">
           <Crest size={46} decorative priority className="transition-transform duration-500 ease-out-expo group-hover:scale-105" />
           <span className="flex flex-col leading-none xl:hidden 2xl:flex">
             <span className="font-display text-[0.92rem] font-extrabold tracking-[0.08em] uppercase">Golden Queens</span>

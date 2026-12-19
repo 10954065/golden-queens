@@ -29,7 +29,7 @@ export function PlayerOutcomes() {
               delay={index * 0.07}
               className="flex items-baseline gap-6 border-b border-white/12 py-6 first:pt-0 md:py-8"
             >
-              <span aria-hidden className="font-athletic text-lg font-bold text-gold-300">
+              <span aria-hidden className="font-display text-lg font-bold text-gold-300">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="font-display text-[clamp(1.6rem,1.1rem+2vw,3rem)] leading-[1.05] font-extrabold tracking-tight uppercase">

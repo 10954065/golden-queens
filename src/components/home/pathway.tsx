@@ -44,7 +44,7 @@ export function Pathway() {
           eyebrow="Development pathway"
           title={
             <>
-              From first touch to <span className="text-gold-300">senior ambition</span>
+              How players <span className="text-gold-300">progress</span>
             </>
           }
           lead="A patient, progressive pathway that supports girls from their earliest steps in football towards senior competition."
@@ -58,7 +58,7 @@ export function Pathway() {
           <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {stages.map((stage, index) => (
               <Reveal as="li" key={stage.title} delay={index * 0.08} className="relative">
-                <span className="relative flex size-11 items-center justify-center rounded-full border border-gold-400/70 bg-crimson-900 font-athletic text-lg font-bold text-gold-300">
+                <span className="relative flex size-11 items-center justify-center rounded-full border border-gold-400/70 bg-crimson-900 font-display text-lg font-bold text-gold-300">
                   {index + 1}
                 </span>
                 <h3 className="mt-6 font-display text-xl font-extrabold tracking-tight uppercase">{stage.title}</h3>
@@ -77,14 +77,14 @@ export function Pathway() {
           <div className="flex items-start gap-4">
             <GraduationCap aria-hidden className="mt-0.5 size-7 shrink-0 text-gold-300" strokeWidth={1.5} />
             <p className="max-w-2xl leading-relaxed text-crimson-50">
-              <strong className="font-display font-bold uppercase">Education and welfare at every stage.</strong>{" "}
+              <strong className="font-display font-bold uppercase">Education and welfare are part of the programme.</strong>{" "}
               Growth and opportunity beyond the football pitch, in an environment where young players feel safe,
               valued, supported and motivated to improve.
             </p>
           </div>
           <Button asChild variant="gold" size="lg" className="shrink-0">
             <Link href="/academy">
-              Explore the academy <ArrowRight aria-hidden />
+              About the academy <ArrowRight aria-hidden />
             </Link>
           </Button>
         </Reveal>

@@ -56,7 +56,6 @@ export async function TechnicalTeam() {
             id={`department-${group.department}`}
             className="flex items-center gap-4 font-display text-display-sm font-extrabold text-navy-950 uppercase"
           >
-            <span aria-hidden className="rule-gold w-10" />
             {STAFF_DEPARTMENT_LABELS[group.department]}
           </h2>
           <ul className="mt-8 grid gap-5 lg:grid-cols-2">

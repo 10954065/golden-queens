@@ -56,14 +56,16 @@ layouts and semantic tokens inside shared UI primitives.
 
 | Role | Family | Token / utility | Use |
 | --- | --- | --- | --- |
-| Display | **Sora** | `font-display` | Headlines, navigation, buttons |
+| Display | **Sora** | `font-display` | Headlines, navigation, buttons, statements, numerals |
 | Body | **Manrope** | `font-sans` (default) | Paragraphs, UI text |
-| Editorial | **Instrument Serif** (incl. italic) | `font-serif` | Pull quotes, magazine accents |
-| Athletic | **Big Shoulders** | `font-athletic` | Shirt numbers, scores, statistics |
 
-All families load through `next/font` ([`src/lib/fonts.ts`](../src/lib/fonts.ts)).
-Instrument Serif and Big Shoulders are not preloaded because they never
-appear above the fold on first paint.
+The site uses exactly these two families, both loaded through `next/font`
+([`src/lib/fonts.ts`](../src/lib/fonts.ts)). Do not add a third face:
+
+- **Statements and pull quotes** are Sora at `font-medium` with tight
+  tracking. Emphasis inside them is colour (`text-crimson-600`), never italics.
+- **Numerals** (scores, shirt numbers, years, statistics) are Sora at
+  `font-extrabold`, with `tabular` where figures need to line up.
 
 ### Scale
 
@@ -105,7 +107,8 @@ An extra `3xl` breakpoint (120rem) handles very large displays.
 - **Shadows** — `shadow-hairline` (1px outline), `shadow-card` (resting),
   `shadow-lift` (hover/raised), `shadow-cinematic` (hero panels, dropdowns).
 - **Texture** — the `grain` utility adds a subtle SVG film grain to dark
-  sections; `rule-gold` draws the short gold hairline used before eyebrows.
+  sections. Eyebrows and headings have no decorative rule or dash in front
+  of them; hierarchy comes from size, weight and colour.
 
 ---
 
@@ -213,8 +216,30 @@ The design system includes rules about *what* may be shown:
   milestones show `DemoBadge`.
 - The squad and technical team show only published profiles with recorded
   consent. Nothing is filled in for a missing field: an empty profile says
-  "More to come", and statistics appear only when they can be counted from
+  "Profile in progress", and statistics appear only when they can be counted from
   published match results. Any page showing a demonstration profile is
   `noindex` (`withDemoRobots()` in `src/lib/seo.ts`).
 - Staff roles and qualifications are shown exactly as the club enters them
   and are never inferred or embellished.
+
+---
+
+## 8. Copy style
+
+Site copy is plain, specific and written in the club's own voice.
+
+- **No em or en dashes** (the long and medium dashes) anywhere in `src`: pages,
+  emails, metadata, comments or log lines. Use a comma, colon, full stop or
+  parentheses instead. Use "to" for ranges ("1 to 12") and a colon for scores
+  ("2 : 1"). `src/content/copy-style.test.ts` fails the test run if one
+  returns.
+- **Say what the section contains.** Prefer "Key dates so far" or "How
+  players progress" to slogans, puns or fragment triplets ("Fast. Bold.
+  Fearless.").
+- **Avoid stock phrases** such as "unleash", "elevate", "journey" (outside
+  the backstory's own words), "on its way", "explore", "the next chapter" and
+  "more than just a club".
+- **Backstory wording stays verbatim**, apart from punctuation. Do not
+  paraphrase it into bigger claims.
+- **Empty states say what is missing** ("No news published yet") rather
+  than teasing what might come.

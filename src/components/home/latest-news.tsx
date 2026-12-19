@@ -78,7 +78,7 @@ function NewsComingSoon() {
   return (
     <Reveal className="mt-14 grid gap-12 border-t border-navy-950/10 pt-12 lg:grid-cols-12">
       <div className="lg:col-span-5" role="status">
-        <h3 className="font-display text-display-sm font-extrabold text-navy-950 uppercase">News is on its way</h3>
+        <h3 className="font-display text-display-sm font-extrabold text-navy-950 uppercase">No news published yet</h3>
         <p className="mt-4 max-w-md leading-relaxed text-stone-600">
           Club news, announcements and stories from the development programme will be published here as Golden
           Queens grows.
@@ -96,7 +96,7 @@ function NewsComingSoon() {
         <ol className="mt-5 divide-y divide-navy-950/10 border-y border-navy-950/10">
           {NEWS_CATEGORIES.map((category, index) => (
             <li key={category.slug} className="grid grid-cols-[2.5rem_1fr] items-baseline gap-4 py-4 sm:grid-cols-[3rem_14rem_1fr]">
-              <span className="tabular font-athletic text-xl font-bold text-gold-700">
+              <span className="tabular font-display text-xl font-bold text-gold-700">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="font-display font-bold text-navy-950 uppercase">{category.name}</span>

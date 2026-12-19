@@ -197,7 +197,7 @@ export function SquadBrowser({ players }: { players: readonly PlayerCard[] }) {
                 className="flex items-baseline gap-3 font-display text-display-sm font-extrabold text-navy-950 uppercase"
               >
                 {POSITION_GROUP_LABELS[group.position]}
-                <span className="font-athletic text-2xl text-gold-600 tabular-nums">
+                <span className="font-display text-2xl text-gold-600 tabular-nums">
                   <span className="sr-only">(</span>
                   {group.players.length}
                   <span className="sr-only">)</span>

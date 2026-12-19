@@ -11,14 +11,13 @@ export function ClubValues() {
         <div className="lg:col-span-4">
           <Reveal className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
             <p className="eyebrow flex items-center gap-3 text-gold-700">
-              <span aria-hidden className="rule-gold w-8" />
               Our values
             </p>
             <h2 id="values-heading" className="mt-5 text-display-md font-extrabold text-navy-950 uppercase">
               What we <span className="text-gold-700">stand for</span>
             </h2>
             <p className="mt-6 text-lead text-stone-600">
-              Four values shape every session, every decision and every player&apos;s journey at Golden Queens.
+              The four values Golden Queens is built on, in the club&apos;s own words.
             </p>
           </Reveal>
         </div>
@@ -36,7 +35,7 @@ export function ClubValues() {
                 <div className="flex items-center gap-4 sm:flex-col sm:items-start">
                   <span
                     aria-hidden
-                    className="font-athletic text-5xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_var(--color-gold-600)]"
+                    className="font-display text-5xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_var(--color-gold-600)]"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>

@@ -7,7 +7,7 @@ import { siteConfig, type ClubValue } from "@/config/site";
  * statement, so `mission` recasts its description of what the club is building
  * as a mission line; the club should confirm that wording before launch.
  *
- * Everything under "ambitions" is a goal the club is working towards — never
+ * Everything under "ambitions" is a goal the club is working towards, never
  * present it as achieved.
  */
 

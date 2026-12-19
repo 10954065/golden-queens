@@ -23,7 +23,7 @@ export function IdentitySection() {
             eyebrow="Our football identity"
             title={
               <>
-                Proactive. Purposeful. <span className="text-gold-300">Together.</span>
+                Proactive, purposeful <span className="text-gold-300">football</span>
               </>
             }
             lead={
@@ -43,7 +43,7 @@ export function IdentitySection() {
               href="/club/philosophy"
               className="group mt-6 inline-flex items-center gap-2 font-display text-sm font-semibold tracking-[0.14em] uppercase"
             >
-              <span className="link-underline">Explore our football identity</span>
+              <span className="link-underline">Read about our football identity</span>
               <ArrowRight aria-hidden className="size-4 text-gold-300 transition-transform group-hover:translate-x-1" />
             </Link>
           </Reveal>

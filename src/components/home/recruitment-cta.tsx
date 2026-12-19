@@ -21,16 +21,15 @@ export function RecruitmentCta() {
       <div className="relative z-10 container-site">
         <div className="max-w-3xl">
           <p className="eyebrow flex items-center gap-3 text-gold-300">
-            <span aria-hidden className="rule-gold w-8" />
             Join the Queens
           </p>
           <h2 id="recruitment-heading" className="mt-6 text-display-lg font-extrabold uppercase">
-            <TextReveal lines={[{ text: "Your journey" }, { text: "starts here.", className: "text-gold-300" }]} />
+            <TextReveal lines={[{ text: "Come and" }, { text: "play with us.", className: "text-gold-300" }]} />
           </h2>
           <Reveal delay={0.15}>
             <p className="mt-8 max-w-2xl text-lead text-navy-100">
               Golden Queens welcomes girls who want to learn the game, grow in confidence and be part of a
-              supportive team — including beginners.
+              supportive team. Beginners are welcome.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Button asChild variant="gold" size="xl">
@@ -39,7 +38,7 @@ export function RecruitmentCta() {
                 </Link>
               </Button>
               <Button asChild variant="outline-light" size="xl">
-                <Link href="/academy">Explore the academy</Link>
+                <Link href="/academy">About the academy</Link>
               </Button>
             </div>
             <p className="mt-8 max-w-xl text-sm leading-relaxed text-navy-200">

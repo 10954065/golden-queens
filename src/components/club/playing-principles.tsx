@@ -12,7 +12,7 @@ export function PlayingPrinciples() {
           eyebrow="Playing principles"
           title={
             <>
-              Three principles. <span className="text-gold-700">One way of playing.</span>
+              How we <span className="text-gold-700">want to play</span>
             </>
           }
           lead={
@@ -33,7 +33,7 @@ export function PlayingPrinciples() {
             >
               <span
                 aria-hidden
-                className="font-athletic text-7xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_var(--color-gold-600)]"
+                className="font-display text-7xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_var(--color-gold-600)]"
               >
                 {String(index + 1).padStart(2, "0")}
               </span>

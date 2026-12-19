@@ -26,7 +26,7 @@ export const initialUnsubscribeState: UnsubscribeFormState = { status: "idle" };
 
 export const SIGNUP_MESSAGES = {
   success:
-    "Almost there — check your inbox for a confirmation link. If it has not arrived within a few minutes, look in your spam folder.",
+    "Check your inbox for a confirmation link. If it has not arrived within a few minutes, look in your spam folder.",
   invalid: "Please check the highlighted fields.",
   rateLimited: "Too many attempts from this connection. Please wait a little while and try again.",
   unavailable: "Newsletter sign-up is not available at the moment. Please try again later.",

@@ -12,7 +12,6 @@ export function ClubStory() {
           <div className="lg:col-span-7">
             <Reveal>
               <p className="eyebrow flex items-center gap-3 text-gold-700">
-                <span aria-hidden className="rule-gold w-8" />
                 Our story · Est. {siteConfig.founded}
               </p>
               <h2 id="story-heading" className="mt-5 text-display-md font-extrabold text-navy-950 uppercase">
@@ -27,7 +26,7 @@ export function ClubStory() {
                 Golden Queens Sporting Club (Golden Queens SC or GQ) was established in {siteConfig.founded} with a
                 clear belief: girls deserve the opportunity, structure and support to grow into confident footballers
                 and well-rounded young women. The club was founded to contribute to a stronger future for
-                women&apos;s football in Ghana — one that begins with patient grassroots development and is built on
+                women&apos;s football in Ghana, one that begins with patient grassroots development and is built on
                 education, discipline, care and opportunity.
               </p>
               <p>
@@ -50,7 +49,7 @@ export function ClubStory() {
               delay={0.15}
               className="absolute -bottom-8 -left-4 max-w-[16rem] rounded-[4px] bg-navy-950 p-6 text-ivory-50 shadow-[0_30px_60px_-30px_rgb(7_17_43/0.7)] sm:-left-8"
             >
-              <p className="font-athletic text-5xl leading-none font-extrabold text-gold-300">{siteConfig.founded}</p>
+              <p className="font-display text-5xl leading-none font-extrabold text-gold-300">{siteConfig.founded}</p>
               <p className="mt-3 text-sm leading-relaxed text-navy-100">
                 Based at {siteConfig.location.venue}, {siteConfig.location.region}.
               </p>
@@ -64,7 +63,6 @@ export function ClubStory() {
           <div className="grid gap-10 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <p className="eyebrow flex items-center gap-3 text-gold-700">
-                <span aria-hidden className="rule-gold w-8" />
                 Why we exist
               </p>
               <h2 id="why-heading" className="sr-only">
@@ -72,9 +70,9 @@ export function ClubStory() {
               </h2>
             </Reveal>
             <Reveal delay={0.08} className="lg:col-span-8">
-              <p className="font-serif text-[clamp(1.9rem,1.3rem+2vw,3.1rem)] leading-[1.1] tracking-[-0.01em] text-navy-950">
-                To contribute to a stronger future for women&apos;s football in Ghana — one that begins with{" "}
-                <em className="text-crimson-600">patient grassroots development.</em>
+              <p className="font-display text-[clamp(1.7rem,1.2rem+1.8vw,2.75rem)] leading-[1.15] font-medium tracking-[-0.02em] text-navy-950">
+                To contribute to a stronger future for women&apos;s football in Ghana, one that begins with{" "}
+                <em className="text-crimson-600 not-italic">patient grassroots development.</em>
               </p>
             </Reveal>
           </div>
@@ -87,7 +85,7 @@ export function ClubStory() {
                   key={word}
                   className="flex items-baseline gap-4 border-b border-navy-950/12 py-6 sm:odd:border-r sm:odd:pr-6 sm:even:pl-6 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0"
                 >
-                  <span aria-hidden className="font-athletic text-sm font-bold text-gold-700">
+                  <span aria-hidden className="font-display text-sm font-bold text-gold-700">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="font-display text-2xl font-extrabold tracking-tight text-navy-950 uppercase">

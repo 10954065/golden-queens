@@ -25,7 +25,7 @@ function ValuesMarquee() {
             {sequence.map((word, index) => (
               <span
                 key={`${copy}-${index}`}
-                className="flex items-center font-athletic text-3xl font-bold tracking-[0.08em] text-transparent uppercase [-webkit-text-stroke:1px_rgb(255_255_255/0.28)] md:text-4xl"
+                className="flex items-center font-display text-2xl font-bold tracking-[0.06em] text-transparent uppercase [-webkit-text-stroke:1px_rgb(255_255_255/0.28)] md:text-3xl"
               >
                 <span className="px-8">{word}</span>
                 <span className="size-1.5 rotate-45 bg-gold-400/70" />
@@ -60,7 +60,6 @@ export function HomeHero() {
 
       <div className="relative z-10 container-wide flex flex-1 flex-col justify-end pt-[calc(var(--header-h)+4rem)] pb-12 md:pb-16">
         <p className="eyebrow flex animate-fade items-center gap-3 text-gold-300">
-          <span aria-hidden className="rule-gold w-8" />
           {siteConfig.name} · Est. {siteConfig.founded}
         </p>
 
@@ -75,8 +74,8 @@ export function HomeHero() {
         <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="max-w-2xl animate-fade text-lead text-navy-100 [animation-delay:550ms]">
-              Developing confident footballers. Building stronger futures. Creating opportunities for the next
-              generation of Ghanaian women in football.
+              A grassroots women&apos;s football club at Tuba Astro Turf, Greater Accra, developing young players
+              through football, education and welfare.
             </p>
             <div className="mt-10 flex animate-fade flex-wrap gap-4 [animation-delay:750ms]">
               <Button asChild variant="gold" size="xl">

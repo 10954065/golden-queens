@@ -18,7 +18,6 @@ export function PhysicalPreparation() {
         <div className="lg:col-span-6 lg:col-start-7">
           <Reveal>
             <p className="eyebrow flex items-center gap-3 text-gold-700">
-              <span aria-hidden className="rule-gold w-8" />
               Physical preparation
             </p>
             <h2 id="physical-heading" className="mt-5 text-display-md font-extrabold text-navy-950 uppercase">
@@ -34,8 +33,8 @@ export function PhysicalPreparation() {
             <ShieldCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-gold-700" strokeWidth={1.6} />
             <p className="leading-relaxed text-stone-600">
               Players are introduced to the technical, physical, tactical and social elements of the game with
-              attention to their age, experience and individual development, and welfare is treated as an essential
-              part of every player&apos;s journey.
+              attention to their age, experience and individual development. Their welfare is treated as essential
+              throughout.
             </p>
           </Reveal>
 

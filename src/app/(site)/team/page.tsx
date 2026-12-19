@@ -60,7 +60,7 @@ export default function TeamPage() {
         crumbs={[{ label: "Squad" }]}
         lead={
           <p>
-            The players building Golden Queens. Every profile is published with the consent of the player — or of a
+            The players building Golden Queens. Every profile is published with the consent of the player, or of a
             parent or guardian for younger players.
           </p>
         }

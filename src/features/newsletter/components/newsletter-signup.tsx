@@ -50,10 +50,10 @@ export function NewsletterSignup() {
     <section id="newsletter" aria-labelledby={`${id}-heading`} className="scroll-mt-28">
       <p className="eyebrow text-gold-300">Club newsletter</p>
       <h2 id={`${id}-heading`} className="mt-3 font-display text-2xl font-bold tracking-tight uppercase">
-        Follow the journey
+        News from the club
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-navy-200">
-        Club news, announcements and stories from our development programme. No spam — unsubscribe at any
+        Club news, announcements and stories from our development programme. No spam, and you can unsubscribe at any
         time.
       </p>
 

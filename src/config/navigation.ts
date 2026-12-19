@@ -55,7 +55,7 @@ export const mainNav: readonly NavItem[] = [
     href: "/academy",
     children: [
       { label: "Development Programme", href: "/academy", description: "How we develop young players." },
-      { label: "Player Pathway", href: "/academy#pathway", description: "From first touch to senior ambition." },
+      { label: "Player Pathway", href: "/academy#pathway", description: "How players progress towards senior football." },
       { label: "Join the Queens", href: "/join", description: "Player enquiries and applications." },
     ],
   },

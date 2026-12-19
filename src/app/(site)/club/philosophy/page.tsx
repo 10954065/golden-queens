@@ -29,7 +29,7 @@ export default function PhilosophyPage() {
       />
       <PageHero
         eyebrow="Football identity"
-        title={["Proactive.", "Purposeful."]}
+        title={["Proactive, purposeful", "football."]}
         photo="match-pressing"
         crumbs={[{ label: "The Club", href: "/club" }, { label: "Football Identity" }]}
         lead={
@@ -60,7 +60,7 @@ export default function PhilosophyPage() {
             eyebrow="The planned 4-3-3"
             title={
               <>
-                Every position, <span className="text-gold-300">one shape</span>
+                How each <span className="text-gold-300">position plays</span>
               </>
             }
             lead="Switch between phases of play and select a position to see how each role contributes. This is an illustration of the planned playing model, not a team sheet."

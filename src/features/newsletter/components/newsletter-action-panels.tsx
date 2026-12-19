@@ -64,7 +64,7 @@ const confirmOutcomes: Record<Exclude<ConfirmFormState["status"], "idle">, Outco
   invalid: {
     tone: "warning",
     title: "This link is not valid",
-    body: `It may already have been used — if you confirmed earlier, you are all set. If not, you can sign up again from the newsletter form at the bottom of any page.`,
+    body: `It may already have been used. If you confirmed earlier, you are all set. If not, you can sign up again from the newsletter form at the bottom of any page.`,
   },
   rate_limited: { tone: "warning", title: "Please wait a moment", body: "Too many attempts. Please try again later." },
   unavailable: {

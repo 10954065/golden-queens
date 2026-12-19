@@ -11,8 +11,8 @@ export const RESERVED_PLAYER_SLUGS = ["staff"] as const;
 /**
  * Public squad profiles. Deliberately holds no date of birth, contact
  * details or other private data: many players may be minors. A profile can
- * only be published once consent has been recorded — who gave it (the player
- * or a parent/guardian) and when — which is enforced by the database as well
+ * only be published once consent has been recorded (who gave it, the player
+ * or a parent/guardian, and when), which is enforced by the database as well
  * as the admin UI.
  */
 export const players = pgTable(

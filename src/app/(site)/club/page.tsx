@@ -26,7 +26,7 @@ const anchors: readonly PageAnchor[] = [
   { id: "values", label: "Values" },
   { id: "development", label: "Development" },
   { id: "identity", label: "Football identity" },
-  { id: "journey", label: "Our journey" },
+  { id: "journey", label: "Milestones" },
   { id: "ambitions", label: "Ambitions" },
   { id: "community", label: "Community" },
 ];
@@ -38,7 +38,7 @@ export default function ClubPage() {
       <JsonLd data={breadcrumbJsonLd([{ name: "The Club", path: "/club" }])} />
       <PageHero
         eyebrow={`The Club · Est. ${siteConfig.founded}`}
-        title={["Built on", "belief."]}
+        title={["About", "the club."]}
         photo="squad-lineup"
         crumbs={[{ label: "The Club" }]}
         lead={

@@ -55,7 +55,7 @@ function FixtureCard({ fixture, kind }: { fixture: FixtureSummary; kind: "next" 
   const isAway = fixture.venueSide === "away";
   const homeGoals = isAway ? fixture.goalsAgainst : fixture.goalsFor;
   const awayGoals = isAway ? fixture.goalsFor : fixture.goalsAgainst;
-  // A live match whose score has not been entered yet shows "VS", never an invented 0–0.
+  // A live match whose score has not been entered yet shows "VS", never an invented 0-0.
   const showScore =
     (fixture.status === "completed" || fixture.status === "live") && homeGoals != null && awayGoals != null;
   const label = kind === "next" ? "Next match" : "Latest result";
@@ -82,13 +82,13 @@ function FixtureCard({ fixture, kind }: { fixture: FixtureSummary; kind: "next" 
         <TeamMark fixture={fixture} side={isAway ? "opponent" : "club"} />
         <div className="text-center">
           {showScore ? (
-            <p className="tabular font-athletic text-6xl font-extrabold">
+            <p className="tabular font-display text-6xl font-extrabold">
               {homeGoals}
-              <span className="mx-2 text-navy-300">–</span>
+              <span className="mx-2 text-navy-300">:</span>
               {awayGoals}
             </p>
           ) : (
-            <p className="font-athletic text-4xl font-extrabold text-navy-200">VS</p>
+            <p className="font-display text-4xl font-extrabold text-navy-200">VS</p>
           )}
           {fixture.status === "completed" ? <p className="eyebrow mt-1 text-[0.6rem] text-navy-300">Full time</p> : null}
         </div>
@@ -146,11 +146,11 @@ function MatchCentreEmpty() {
             <Crest size={72} decorative />
             <span className="font-display text-sm font-bold uppercase">Golden Queens</span>
           </div>
-          <span className="font-athletic text-5xl font-extrabold text-navy-300 sm:text-6xl">VS</span>
+          <span className="font-display text-5xl font-extrabold text-navy-300 sm:text-6xl">VS</span>
           <div className="flex flex-col items-center gap-3 text-center">
             <span
               aria-hidden
-              className="flex size-[72px] items-center justify-center rounded-full border border-dashed border-white/25 font-athletic text-3xl text-navy-300"
+              className="flex size-[72px] items-center justify-center rounded-full border border-dashed border-white/25 font-display text-3xl text-navy-300"
             >
               ?
             </span>
@@ -160,7 +160,7 @@ function MatchCentreEmpty() {
         <div role="status">
           <h3 className="font-display text-display-sm font-extrabold uppercase">No fixtures announced yet</h3>
           <p className="mt-4 leading-relaxed text-navy-100">
-            Confirmed fixtures and results will be published here as soon as they are arranged — including any
+            Confirmed fixtures and results will be published here as soon as they are arranged, along with any
             postponements or changes.
           </p>
           <Link
@@ -175,7 +175,7 @@ function MatchCentreEmpty() {
   );
 }
 
-/** Next fixture and latest result from published match data — never invented. */
+/** Next fixture and latest result from published match data, never invented. */
 export async function MatchCentre() {
   const { next, latest } = await getMatchCentre();
   const hasData = Boolean(next || latest);
@@ -195,7 +195,7 @@ export async function MatchCentre() {
           eyebrow="Match centre"
           title={
             <>
-              Matchday <span className="text-gold-300">focus</span>
+              Next match and <span className="text-gold-300">latest result</span>
             </>
           }
           action={

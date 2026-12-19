@@ -28,7 +28,7 @@ const envShape = z.object({
 
 /**
  * A production deployment with a database stores sessions, unsubscribe links
- * and hashed IPs, all keyed by AUTH_SECRET — so it must be set there.
+ * and hashed IPs, all keyed by AUTH_SECRET, so it must be set there.
  */
 export const serverEnvSchema = envShape.superRefine((env, ctx) => {
   if (env.NODE_ENV === "production" && env.DATABASE_URL && !env.AUTH_SECRET) {

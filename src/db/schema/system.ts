@@ -6,7 +6,7 @@ import { tstz } from "./columns";
 /**
  * Key/value site configuration editable in /admin (contact details, social
  * links, verified map coordinates, feature switches). Values are validated
- * with Zod on read and write — see src/lib/settings.
+ * with Zod on read and write (see src/lib/settings).
  */
 export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),

@@ -30,7 +30,7 @@ export function StaffProfileCard({ member }: { member: StaffProfile }) {
         ) : (
           <span
             aria-hidden
-            className="absolute inset-0 flex items-center justify-center font-athletic text-6xl font-extrabold text-white/15"
+            className="absolute inset-0 flex items-center justify-center font-display text-6xl font-extrabold text-white/15"
           >
             {initials(member.name)}
           </span>

@@ -43,13 +43,13 @@ export default function TechnicalTeamPage() {
       />
       <PageHero
         eyebrow="Our Team · Technical Team"
-        title={["The people", "behind the Queens."]}
+        title={["Coaches and", "staff."]}
         photo="night-session"
         crumbs={[{ label: "Squad", href: "/team" }, { label: "Technical Team" }]}
         lead={
           <p>
-            Coaches, specialists and club staff who guide the players&apos; development on and off the pitch —
-            introduced here as appointments are confirmed.
+            Coaches, specialists and club staff who guide the players&apos; development. Each person is introduced
+            here once their appointment is confirmed.
           </p>
         }
       />

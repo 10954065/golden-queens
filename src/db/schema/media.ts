@@ -30,7 +30,7 @@ export const mediaAssets = pgTable(
     /**
      * Confirms the club holds permission to publish this asset (essential when
      * it shows identifiable people, many of whom may be minors). Galleries and
-     * pages only publish assets with this set — enforced by the admin layer.
+     * pages only publish assets with this set, enforced by the admin layer.
      */
     usageConsentConfirmed: boolean("usage_consent_confirmed").notNull().default(false),
     usageConsentNote: text("usage_consent_note"),

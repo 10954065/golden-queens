@@ -22,10 +22,10 @@ export function Pillars() {
           eyebrow="What we stand for"
           title={
             <>
-              Four pillars. <span className="text-gold-700">One purpose.</span>
+              Development, education, <span className="text-gold-700">welfare and unity</span>
             </>
           }
-          lead="Football and education sit at the centre of everything Golden Queens builds, guided by four values that shape every session, every decision and every player's journey."
+          lead="Football and education are central to the club's purpose. These are the four values Golden Queens is built on."
         />
 
         <ol className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -48,7 +48,7 @@ export function Pillars() {
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/70 to-navy-950/20" />
                 </div>
                 <div className="flex items-start justify-between">
-                  <span className="font-athletic text-6xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_rgb(255_216_90/0.7)]">
+                  <span className="font-display text-6xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_rgb(255_216_90/0.7)]">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-gold-300 backdrop-blur-sm">
@@ -56,11 +56,7 @@ export function Pillars() {
                   </span>
                 </div>
                 <div className="mt-auto">
-                  <span
-                    aria-hidden
-                    className="rule-gold block w-10 origin-left transition-transform duration-500 ease-out-expo group-hover:scale-x-150"
-                  />
-                  <h3 className="mt-5 font-display text-2xl font-extrabold tracking-tight uppercase">{value.title}</h3>
+                  <h3 className="font-display text-2xl font-extrabold tracking-tight uppercase">{value.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-navy-100">{value.statement}</p>
                 </div>
               </Reveal>

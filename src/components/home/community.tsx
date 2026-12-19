@@ -34,18 +34,17 @@ export function Community() {
         <div className="lg:col-span-6">
           <Reveal>
             <p className="eyebrow flex items-center gap-3 text-gold-700">
-              <span aria-hidden className="rule-gold w-8" />
               Partnership &amp; community
             </p>
             <h2 id="community-heading" className="mt-5 text-display-md font-extrabold text-navy-950 uppercase">
-              Stronger together, <span className="text-crimson-600">beyond the pitch</span>
+              Partners who share <span className="text-crimson-600">our purpose</span>
             </h2>
             <p className="mt-6 text-lead text-stone-600">
               Golden Queens welcomes meaningful relationships with people and organisations who share a commitment
               to girls&apos; development and women&apos;s sport.
             </p>
             <p className="mt-4 leading-relaxed text-stone-600">
-              We believe in partnerships founded on shared objectives, clear responsibilities and long-term value —
+              We believe in partnerships founded on shared objectives, clear responsibilities and long-term value,
               and in staying connected to the community the club serves.
             </p>
           </Reveal>
@@ -66,7 +65,7 @@ export function Community() {
 
           <Reveal delay={0.14}>
             <blockquote className="mt-10 border-l-2 border-gold-500 pl-6">
-              <p className="font-serif text-2xl leading-snug text-navy-950 italic">
+              <p className="font-display text-xl leading-snug font-medium tracking-tight text-navy-950">
                 “Every player matters, every contribution counts, and together we can build something that lasts.”
               </p>
               <footer className="mt-3 eyebrow text-[0.65rem] text-stone-500">Our motto · Stronger! Together!</footer>

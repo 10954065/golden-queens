@@ -19,7 +19,7 @@ export function confirmationEmail(params: { firstName?: string | null; confirmUr
     cta: { label: "Confirm subscription", url: params.confirmUrl },
     footnotes: [
       "You are receiving this email because this address was entered in the newsletter form on the Golden Queens SC website.",
-      "If that was not you, simply ignore this email — you will not be subscribed.",
+      "If that was not you, ignore this email and you will not be subscribed.",
     ],
   });
   return { subject: "Confirm your Golden Queens SC newsletter subscription", html, text };

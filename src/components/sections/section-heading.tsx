@@ -50,7 +50,6 @@ export function SectionHeading({
       <div className={cn("max-w-3xl", centered && "mx-auto")}>
         {eyebrow ? (
           <p className={cn("eyebrow flex items-center gap-3 text-gold-700 on-dark:text-gold-300", centered && "justify-center")}>
-            <span aria-hidden className="rule-gold w-8" />
             {eyebrow}
           </p>
         ) : null}

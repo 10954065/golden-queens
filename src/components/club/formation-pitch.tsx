@@ -143,7 +143,7 @@ export function FormationPitch({ className }: { className?: string }) {
           <p className="mt-3 text-sm leading-relaxed text-navy-100">{role.summary}</p>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-navy-300">
-          Select a position on the pitch to explore its role. An illustration of the club&apos;s planned playing
+          Select a position on the pitch to see its role. An illustration of the club&apos;s planned playing
           model, not a record of matches played.
         </p>
       </div>

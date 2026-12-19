@@ -40,7 +40,7 @@ export function SquadPlayerCard({
         ) : (
           <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-linear-to-b from-navy-800 to-navy-950 sm:gap-4">
             <CrownMark className="w-10 text-gold-400/25 sm:w-14" />
-            <span className="font-athletic text-5xl leading-none font-extrabold text-white/12 sm:text-7xl">
+            <span className="font-display text-5xl leading-none font-extrabold text-white/12 sm:text-7xl">
               {initials(player.displayName)}
             </span>
           </div>
@@ -49,7 +49,7 @@ export function SquadPlayerCard({
         {player.shirtNumber != null ? (
           <span
             aria-hidden
-            className="absolute top-2 right-3 font-athletic text-4xl font-extrabold sm:top-3 sm:right-4 sm:text-6xl text-transparent [-webkit-text-stroke:1.5px_rgb(255_216_90/0.85)]"
+            className="absolute top-2 right-3 font-display text-4xl font-extrabold sm:top-3 sm:right-4 sm:text-6xl text-transparent [-webkit-text-stroke:1.5px_rgb(255_216_90/0.85)]"
           >
             {player.shirtNumber}
           </span>

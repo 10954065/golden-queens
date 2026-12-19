@@ -8,7 +8,7 @@ export const MAX_TIMELINE_MILESTONES = 100;
 export interface TimelineMilestone {
   id: string;
   year: number;
-  /** 1–12, or null when the club knows only the year. */
+  /** 1 to 12, or null when the club knows only the year. */
   month: number | null;
   title: string;
   summary: string;

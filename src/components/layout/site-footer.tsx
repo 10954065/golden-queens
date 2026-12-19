@@ -44,7 +44,7 @@ export function SiteFooter({ contact, socials = [], newsletter }: SiteFooterProp
 
       <div className="relative z-10 container-wide grid gap-14 py-16 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Link href="/" className="inline-flex items-center gap-4" aria-label="Golden Queens Sporting Club — home">
+          <Link href="/" className="inline-flex items-center gap-4" aria-label="Golden Queens Sporting Club home page">
             <Crest size={72} decorative />
             <span className="flex flex-col leading-none">
               <span className="font-display text-lg font-extrabold tracking-[0.06em] uppercase">Golden Queens</span>

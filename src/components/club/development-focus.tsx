@@ -14,7 +14,6 @@ export function DevelopmentFocus() {
         <div className="lg:order-2 lg:col-span-6 lg:col-start-7">
           <Reveal>
             <p className="eyebrow flex items-center gap-3 text-gold-700">
-              <span aria-hidden className="rule-gold w-8" />
               Development
             </p>
             <h2 id="development-heading" className="mt-5 text-display-md font-extrabold text-navy-950 uppercase">
@@ -48,7 +47,7 @@ export function DevelopmentFocus() {
           <Reveal delay={0.14} className="mt-10 flex gap-4 border-l-2 border-gold-500 pl-6">
             <Home aria-hidden className="mt-1 size-5 shrink-0 text-gold-700" strokeWidth={1.75} />
             <div>
-              <h3 className="font-display text-lg font-bold text-navy-950 uppercase">More than a place to train</h3>
+              <h3 className="font-display text-lg font-bold text-navy-950 uppercase">Care off the pitch</h3>
               <p className="mt-2 leading-relaxed text-stone-600">
                 The club&apos;s base is {siteConfig.location.venue} in the {siteConfig.location.region} area.
                 Alongside its football programme, Golden Queens has been working to create a supportive team
@@ -64,7 +63,7 @@ export function DevelopmentFocus() {
               href="/academy"
               className="group mt-10 inline-flex items-center gap-2 font-display text-sm font-semibold tracking-[0.14em] text-navy-950 uppercase"
             >
-              <span className="link-underline">Explore the academy</span>
+              <span className="link-underline">Read about the academy</span>
               <ArrowUpRight
                 aria-hidden
                 className="size-4 text-gold-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

@@ -29,13 +29,12 @@ export function MissionVision() {
             className={index === 1 ? "lg:border-l lg:border-white/12 lg:pl-16" : "lg:pr-16"}
           >
             <p className="eyebrow flex items-center gap-3 text-gold-300">
-              <span aria-hidden className="rule-gold w-8" />
               {statement.note}
             </p>
             <h2 id={statement.id} className="mt-6 font-display text-display-sm font-extrabold uppercase">
               {statement.label}
             </h2>
-            <p className="mt-8 font-serif text-[clamp(1.6rem,1.2rem+1.3vw,2.4rem)] leading-[1.2] text-ivory-50">
+            <p className="mt-8 font-display text-[clamp(1.4rem,1.1rem+1.1vw,2.1rem)] leading-[1.25] font-medium tracking-[-0.015em] text-ivory-50">
               {statement.text}
             </p>
           </Reveal>

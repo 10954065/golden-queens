@@ -20,7 +20,7 @@ function MatchRecord({ stats }: { stats: PlayerMatchStats }) {
         {items.map((item) => (
           <div key={item.label} className="flex flex-col-reverse gap-1">
             <dt className="text-xs text-navy-200">{item.label}</dt>
-            <dd className="font-athletic text-5xl leading-none font-extrabold tabular-nums">{item.value}</dd>
+            <dd className="font-display text-5xl leading-none font-extrabold tabular-nums">{item.value}</dd>
           </div>
         ))}
       </dl>
@@ -68,7 +68,7 @@ export function PlayerStory({ player, stats }: { player: PlayerProfile; stats: P
             ))
           ) : (
             <EmptyState
-              title="More to come"
+              title="Profile in progress"
               description={`The club will add more about ${player.firstName} to this profile soon.`}
             />
           )}

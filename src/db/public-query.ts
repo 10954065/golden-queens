@@ -29,7 +29,7 @@ export async function runPublicQuery<T>(
     if (getServerEnv().NODE_ENV !== "production") return { value: fallback, ok: true };
     if (!reportedMissingDatabase) {
       reportedMissingDatabase = true;
-      console.error("[db] DATABASE_URL is not set in production — public pages are showing empty states");
+      console.error("[db] DATABASE_URL is not set in production; public pages are showing empty states");
     }
     return { value: fallback, ok: false };
   }

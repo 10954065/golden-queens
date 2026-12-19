@@ -35,7 +35,7 @@ function TimelineEntry({ dateLabel, dateTime, title, children, badge, variant = 
       />
       <p
         className={cn(
-          "font-athletic text-3xl leading-none font-extrabold md:text-right md:text-4xl",
+          "font-display text-3xl leading-none font-extrabold md:text-right md:text-4xl",
           isNext ? "text-stone-400" : "text-navy-950",
         )}
       >
@@ -84,13 +84,13 @@ export function ClubTimeline() {
       <div className="container-site">
         <SectionHeading
           id="journey-heading"
-          eyebrow="Our journey"
+          eyebrow="Milestones"
           title={
             <>
-              The story <span className="text-crimson-600">so far</span>
+              Key dates <span className="text-crimson-600">so far</span>
             </>
           }
-          lead="Golden Queens is a young club. Its timeline records confirmed milestones only, and it grows as the story unfolds."
+          lead="Golden Queens is a young club. Only confirmed milestones are listed here, and new ones are added as they happen."
         />
 
         <div className="relative mt-16">
@@ -111,7 +111,7 @@ export function ClubTimeline() {
             </Suspense>
           </ol>
           {/* Outside the list: it is a placeholder, not a milestone. */}
-          <TimelineEntry dateLabel="Next" title="The next chapter" variant="next">
+          <TimelineEntry dateLabel="Next" title="Future milestones" variant="next">
             <p>New milestones will be added here as they are confirmed.</p>
           </TimelineEntry>
         </div>

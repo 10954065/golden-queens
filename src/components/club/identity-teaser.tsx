@@ -63,7 +63,7 @@ export function IdentityTeaser() {
             <ol className="mt-12 grid gap-px overflow-hidden rounded-[4px] bg-white/10 sm:grid-cols-3">
               {FORMATION_PHASES.map((phase, index) => (
                 <li key={phase.key} className="bg-pitch-900/95 p-6">
-                  <span aria-hidden className="font-athletic text-sm font-bold text-gold-300">
+                  <span aria-hidden className="font-display text-sm font-bold text-gold-300">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <p className="mt-3 font-display text-lg leading-snug font-bold">{phase.principle}</p>
@@ -80,7 +80,7 @@ export function IdentityTeaser() {
               href="/club/philosophy"
               className="group mt-8 flex w-fit items-center gap-2 font-display text-sm font-semibold tracking-[0.14em] uppercase"
             >
-              <span className="link-underline">Explore our football identity</span>
+              <span className="link-underline">Read about our football identity</span>
               <ArrowRight aria-hidden className="size-4 text-gold-300 transition-transform group-hover:translate-x-1" />
             </Link>
           </Reveal>

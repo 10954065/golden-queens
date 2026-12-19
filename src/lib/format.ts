@@ -28,7 +28,7 @@ const longDate = new Intl.DateTimeFormat(LOCALE, {
   timeZone: CLUB_TIME_ZONE,
 });
 
-/** "Sat 23 Jan 2027" — assembled from parts so ICU punctuation differences never leak in. */
+/** "Sat 23 Jan 2027", assembled from parts so ICU punctuation differences never leak in. */
 export function formatMatchDay(date: Date): string {
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     matchDay.formatToParts(date).find((p) => p.type === type)?.value ?? "";

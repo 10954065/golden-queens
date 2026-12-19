@@ -25,7 +25,7 @@ export function ClubAmbitions() {
           eyebrow="Our ambitions"
           title={
             <>
-              Where we are <span className="text-gold-300">heading</span>
+              What the club is <span className="text-gold-300">working towards</span>
             </>
           }
           lead="The long-term vision is to become a respected women's football institution in Ghana. These are the goals the club is working towards, not achievements."
@@ -44,7 +44,7 @@ export function ClubAmbitions() {
               )}
             >
               <div className="flex items-center justify-between gap-4">
-                <span aria-hidden className="font-athletic text-4xl leading-none font-extrabold text-gold-300/80">
+                <span aria-hidden className="font-display text-4xl leading-none font-extrabold text-gold-300/80">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/50 px-2.5 py-0.5 font-display text-[0.62rem] font-bold tracking-[0.14em] text-gold-200 uppercase">
@@ -59,7 +59,7 @@ export function ClubAmbitions() {
         </ul>
 
         <Reveal className="mt-16 max-w-3xl border-l-2 border-gold-400 pl-6">
-          <p className="font-serif text-2xl leading-snug text-ivory-50 italic md:text-3xl">{ambitionsPrinciple}</p>
+          <p className="font-display text-2xl leading-snug font-medium tracking-tight text-ivory-50 md:text-3xl">{ambitionsPrinciple}</p>
         </Reveal>
       </div>
     </section>

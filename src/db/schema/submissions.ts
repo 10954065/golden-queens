@@ -7,7 +7,7 @@ import { applicationStatus, enquiryStatus, playerPosition, subscriberStatus } fr
 /*
  * Everything in this module is private personal data. None of it is ever
  * exposed through public pages or APIs; it is readable only inside /admin by
- * roles with the matching permission. Raw IP addresses are never stored —
+ * roles with the matching permission. Raw IP addresses are never stored,
  * only a keyed hash used for abuse throttling.
  */
 

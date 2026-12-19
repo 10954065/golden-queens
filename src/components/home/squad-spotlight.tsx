@@ -6,7 +6,7 @@ import { SquadPlayerCard } from "@/components/squad/player-card";
 import { SquadComingSoon } from "@/components/squad/squad-coming-soon";
 import { getSpotlightPlayers } from "@/features/players/queries";
 
-/** Real, consented player profiles only — never stand-in names or numbers. */
+/** Real, consented player profiles only, never stand-in names or numbers. */
 export async function SquadSpotlight() {
   const players = await getSpotlightPlayers(4);
   const viewAll = players.length ? (

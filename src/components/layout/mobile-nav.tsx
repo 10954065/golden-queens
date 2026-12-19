@@ -82,7 +82,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
                           active ? "text-gold-300" : "text-ivory-50 hover:text-gold-200",
                         )}
                       >
-                        <span className="font-athletic text-sm font-semibold text-white/35 tabular">
+                        <span className="font-display text-sm font-semibold text-white/35 tabular">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         {item.label}

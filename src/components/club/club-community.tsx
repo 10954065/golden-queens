@@ -14,7 +14,6 @@ export function ClubCommunity() {
         <div className="lg:col-span-5">
           <Reveal>
             <p className="eyebrow flex items-center gap-3 text-gold-700">
-              <span aria-hidden className="rule-gold w-8" />
               Our community
             </p>
             <h2 id="community-heading" className="mt-5 text-display-md font-extrabold text-navy-950 uppercase">
@@ -51,7 +50,6 @@ export function ClubCommunity() {
             <div className="absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/85 to-navy-950/40" />
           </div>
           <figcaption className="eyebrow flex items-center gap-3 text-gold-300">
-            <span aria-hidden className="rule-gold w-8" />
             Our motto
           </figcaption>
           <p className="mt-8 font-display text-display-md leading-[0.95] font-extrabold uppercase">

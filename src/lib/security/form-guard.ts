@@ -37,7 +37,7 @@ export function inspectSubmission(formData: FormData): SubmissionVerdict {
  * `x-real-ip` comes first: Vercel sets it, and common proxy setups (e.g. nginx
  * `proxy_set_header X-Real-IP $remote_addr`) overwrite it, whereas they append
  * to `x-forwarded-for`, whose first entry the client controls. Callers must
- * treat null as "unknown" individually — never pool unknown clients into one
+ * treat null as "unknown" individually; never pool unknown clients into one
  * shared bucket, which would let one abuser lock everyone else out.
  */
 export function getClientIp(headers: Headers): string | null {

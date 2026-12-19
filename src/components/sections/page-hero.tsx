@@ -51,7 +51,6 @@ export function PageHero({ eyebrow, title, lead, photo, crumbs, children, classN
       >
         {crumbs?.length ? <Breadcrumbs items={crumbs} className="mb-8" /> : null}
         <p className="eyebrow flex items-center gap-3 text-gold-300">
-          <span aria-hidden className="rule-gold w-8" />
           {eyebrow}
         </p>
         <h1 className={cn("mt-6 font-extrabold uppercase", feature ? "text-display-xl" : "text-display-lg")}>

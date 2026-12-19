@@ -25,7 +25,7 @@ export function BrandIntro() {
           </Reveal>
           <span
             aria-hidden
-            className="absolute top-0 left-0 rotate-180 font-athletic text-[clamp(3rem,6vw,5.5rem)] leading-[0.8] font-extrabold tracking-[0.04em] text-transparent [-webkit-text-stroke:1.5px_var(--color-gold-500)] [writing-mode:vertical-rl]"
+            className="absolute top-0 left-0 rotate-180 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[0.8] font-extrabold tracking-[0.02em] text-transparent [-webkit-text-stroke:1.5px_var(--color-gold-500)] [writing-mode:vertical-rl]"
           >
             {siteConfig.founded}
           </span>
@@ -34,21 +34,20 @@ export function BrandIntro() {
         <div className="lg:col-span-6 lg:col-start-7">
           <Reveal>
             <p className="eyebrow flex items-center gap-3 text-gold-700">
-              <span aria-hidden className="rule-gold w-8" />
               Our story · Est. {siteConfig.founded}
             </p>
             <h2 id="brand-intro-heading" className="sr-only">
               Our story
             </h2>
-            <p className="mt-8 font-serif text-[clamp(2rem,1.4rem+2.2vw,3.4rem)] leading-[1.08] tracking-[-0.01em] text-navy-950">
-              Girls deserve the <em className="text-crimson-600">opportunity, structure and support</em> to grow
+            <p className="mt-8 font-display text-[clamp(1.75rem,1.25rem+1.9vw,3rem)] leading-[1.12] font-medium tracking-[-0.02em] text-navy-950">
+              Girls deserve the <em className="text-crimson-600 not-italic">opportunity, structure and support</em> to grow
               into confident footballers and well-rounded young women.
             </p>
           </Reveal>
           <Reveal delay={0.1} className="mt-10 grid gap-6 text-base leading-relaxed text-stone-600 md:grid-cols-2">
             <p>
               Golden Queens Sporting Club was established in {siteConfig.founded} to contribute to a stronger future
-              for women&apos;s football in Ghana — one that begins with patient grassroots development and is built
+              for women&apos;s football in Ghana, one that begins with patient grassroots development and is built
               on education, discipline, care and opportunity.
             </p>
             <p>

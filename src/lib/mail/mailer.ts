@@ -46,8 +46,8 @@ type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
 export function mailConfigFromEnv(): MailConfig {
   const env = getServerEnv();
   // The env schema defaults an unset NODE_ENV to "development" (handy for
-  // scripts), but development mode prints whole emails — confirmation tokens
-  // included — to the log. That must be an explicit choice, so an unset
+  // scripts), but development mode prints whole emails (confirmation tokens
+  // included) to the log. That must be an explicit choice, so an unset
   // NODE_ENV counts as production here.
   const nodeEnv = process.env.NODE_ENV ? env.NODE_ENV : "production";
   return { apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM, nodeEnv };
@@ -63,7 +63,7 @@ export function createMailer(config: MailConfig, fetchImpl: FetchLike = fetch): 
       if (!config.apiKey || !config.from) {
         if (config.nodeEnv === "development") {
           console.info(
-            `[mail] RESEND_API_KEY/MAIL_FROM not set — email not sent.\n  To: ${message.to}\n  Subject: ${message.subject}\n\n${message.text}\n`,
+            `[mail] RESEND_API_KEY/MAIL_FROM not set; email not sent.\n  To: ${message.to}\n  Subject: ${message.subject}\n\n${message.text}\n`,
           );
           return { status: "logged" };
         }

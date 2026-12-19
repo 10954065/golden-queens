@@ -30,7 +30,7 @@ function SectionFallback({ tone }: { tone: "light" | "dark" }) {
 
 /**
  * Cinematic homepage. Every data-driven section renders real, published club
- * records or an honest empty state — never invented players, fixtures,
+ * records or an honest empty state, never invented players, fixtures,
  * results or news. The newsletter sign-up lives in the site footer, directly
  * after the closing call to action.
  */

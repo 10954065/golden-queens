@@ -43,7 +43,7 @@ export function PlayerHero({ player }: { player: PlayerProfile }) {
       {player.shirtNumber != null ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-6 -bottom-16 -z-10 font-athletic text-[clamp(16rem,40vw,34rem)] leading-none font-extrabold text-transparent select-none [-webkit-text-stroke:2px_rgb(255_216_90/0.12)]"
+          className="pointer-events-none absolute -right-6 -bottom-16 -z-10 font-display text-[clamp(11rem,28vw,24rem)] leading-none font-extrabold text-transparent select-none [-webkit-text-stroke:2px_rgb(255_216_90/0.12)]"
         >
           {player.shirtNumber}
         </span>
@@ -67,7 +67,7 @@ export function PlayerHero({ player }: { player: PlayerProfile }) {
             ) : (
               <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center gap-6">
                 <CrownMark className="w-20 text-gold-400/25" />
-                <span className="font-athletic text-[9rem] leading-none font-extrabold text-white/10">
+                <span className="font-display text-[6.5rem] leading-none font-extrabold text-white/10">
                   {initials(player.displayName)}
                 </span>
               </div>
@@ -77,7 +77,6 @@ export function PlayerHero({ player }: { player: PlayerProfile }) {
           <div className="lg:col-span-7">
             {player.isDemo ? <DemoBadge className="mb-6" /> : null}
             <p className="eyebrow flex items-center gap-3 text-gold-300">
-              <span aria-hidden className="rule-gold w-8" />
               {player.positionDetail ?? POSITION_LABELS[player.position]} · {SQUAD_LABELS[player.squad]}
             </p>
             <h1 className="mt-6 text-display-xl leading-[0.92] font-extrabold uppercase">

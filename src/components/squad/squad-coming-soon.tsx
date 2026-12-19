@@ -27,9 +27,9 @@ export function SquadComingSoon({
       </div>
       <div className="flex flex-col justify-center gap-6 p-8 sm:p-12">
         <ShieldCheck aria-hidden className="size-9 text-gold-300" strokeWidth={1.5} />
-        <Heading className="font-display text-display-sm font-extrabold uppercase">Squad profiles are on their way</Heading>
+        <Heading className="font-display text-display-sm font-extrabold uppercase">No squad profiles published yet</Heading>
         <p className="leading-relaxed text-navy-100">
-          Player profiles are published only with the recorded consent of each player — or of a parent or guardian
+          Player profiles are published only with the recorded consent of each player, or of a parent or guardian
           for younger players. They will appear here as the squad is introduced.
         </p>
         <div className="flex flex-wrap gap-3">
