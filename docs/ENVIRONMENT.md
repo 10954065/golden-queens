@@ -13,8 +13,8 @@ feature reports that it is not configured — it never pretends to work.
 | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, Open Graph, email links | `https://…` | Falls back to `http://localhost:3100` |
 | `DATABASE_URL` | All dynamic content, forms, admin | `postgres://user:pass@host:port/db` | Public pages show empty states; forms and admin report that the database is not configured |
 | `AUTH_SECRET` | Admin sessions, unsubscribe links, IP hashing for rate limits | ≥ 32 random characters | Features needing it refuse to run with a clear error. **Mandatory in production whenever `DATABASE_URL` is set** — startup fails without it |
-| `RESEND_API_KEY` | Sending email (confirmations, notifications) | `re_…` | Emails are logged on the server, not sent |
-| `MAIL_FROM` | Sender identity for email | `Name <address@domain>` | Email sending is disabled |
+| `RESEND_API_KEY` | Sending email (confirmations, notifications) | `re_…` | See [Email](#email) — logged in development, refused in production |
+| `MAIL_FROM` | Sender identity for email | `Name <address@domain>` | Same as a missing `RESEND_API_KEY`: both are needed to send |
 | `CLUB_INBOX_EMAIL` | Notifying the club of new submissions | email address | Submissions are stored and visible in /admin only |
 | `BLOB_READ_WRITE_TOKEN` | Media uploads in production (Vercel Blob) | token | Uploads go to `public/uploads` (development only) |
 
@@ -23,6 +23,26 @@ Generate a secret with:
 ```bash
 openssl rand -base64 48
 ```
+
+## Email
+
+Mail is sent through the Resend REST API
+([`src/lib/mail/mailer.ts`](../src/lib/mail/mailer.ts)); no SDK is installed.
+Sending needs **both** `RESEND_API_KEY` and `MAIL_FROM`, and the sender's
+domain must be verified in Resend.
+
+| Situation | What happens |
+| --- | --- |
+| Both set | Email is sent (10 s timeout, idempotency key per message) |
+| Either missing, `NODE_ENV=development` (explicitly set, as `next dev` does) | The full email, links included, is printed to the server console and treated as delivered — use it to test confirmation links locally |
+| Either missing, any other environment — including an unset `NODE_ENV` | Nothing is sent or logged. The newsletter form tells visitors sign-up is temporarily unavailable rather than claiming success |
+| Resend returns an error | Logged on the server; the visitor sees the same "temporarily unavailable" message |
+
+Newsletter sign-up is double opt-in: the confirmation email carries a
+single-use link valid for 48 hours. The welcome email sent after
+confirmation carries a signed unsubscribe link plus `List-Unsubscribe` /
+one-click headers; any future newsletter send must build its links with the
+same helpers in [`src/features/newsletter/links.ts`](../src/features/newsletter/links.ts).
 
 ## Rules
 
@@ -33,3 +53,11 @@ openssl rand -base64 48
 - Application code reads configuration through `getServerEnv()` /
   `requireEnv()` in [`src/lib/env.ts`](../src/lib/env.ts), never directly
   from `process.env`.
+- In production, a missing `DATABASE_URL` is logged as an error and public
+  pages cache their empty states for seconds, not hours, so setting the
+  variable takes effect almost immediately.
+- Form rate limits key on the client IP from `x-real-ip` (set by Vercel),
+  falling back to the first `x-forwarded-for` entry. Behind any other proxy,
+  set `X-Real-IP` to the connecting address, because a client can forge the first
+  `x-forwarded-for` entry. Requests with no IP skip the per-IP limit; the
+  per-address limit always applies.
