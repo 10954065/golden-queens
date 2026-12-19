@@ -40,7 +40,7 @@ export function PageHero({ eyebrow, title, lead, photo, crumbs, children, classN
           <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-navy-950/60" />
         </div>
       ) : (
-        <CrownMark className="pointer-events-none absolute -right-24 -bottom-20 -z-10 w-[34rem] text-white/[0.03]" />
+        <CrownMark className="pointer-events-none absolute -right-24 -bottom-26 -z-10 w-[34rem] text-white/[0.03]" />
       )}
 
       <div

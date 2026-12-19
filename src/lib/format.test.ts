@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { formatKickoffTime, formatLongDate, formatMatchDay, toIsoString } from "./format";
+
+describe("date formatting", () => {
+  // 23:30 UTC on 31 Dec is still 31 Dec in Accra (GMT, no daylight saving).
+  const lateKickoff = new Date("2026-12-31T23:30:00Z");
+
+  it("formats match days in the club time zone", () => {
+    expect(formatMatchDay(lateKickoff)).toBe("Thu 31 Dec 2026");
+  });
+
+  it("formats kickoff times as 24-hour GMT or TBC", () => {
+    expect(formatKickoffTime(lateKickoff, false)).toBe("23:30 GMT");
+    expect(formatKickoffTime(lateKickoff, true)).toBe("Time TBC");
+  });
+
+  it("formats long dates and ISO values", () => {
+    expect(formatLongDate(lateKickoff)).toBe("31 December 2026");
+    expect(toIsoString(lateKickoff)).toBe("2026-12-31T23:30:00.000Z");
+  });
+});

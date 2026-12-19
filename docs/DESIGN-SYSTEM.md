@@ -133,6 +133,11 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
    neutralises keyframe animations.
 4. Content is never hidden behind animation: server-rendered text is visible
    without JavaScript (`<noscript>` override for `[data-reveal]`).
+5. Never branch rendered markup on `useReducedMotion()` — it is `false` on the
+   server and can be `true` on the first client render, which causes a
+   hydration mismatch. Cancel motion in CSS instead (e.g.
+   `motion-reduce:transform-none!` beats Motion's inline transform). Reading it
+   inside an effect, as `Counter` does, is fine.
 
 ---
 
@@ -146,7 +151,11 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `EmptyState` | `components/feedback/empty-state.tsx` | Elegant "nothing published yet" panels — used instead of placeholder data |
 | `ClubPhoto` | `components/media/club-photo.tsx` | `next/image` with blur placeholder and focal point from the photo manifest |
 | `Reveal`, `TextReveal`, `Parallax`, `Counter` | `components/motion/*` | Reduced-motion-aware motion primitives |
-| `Crest`, `CrownMark`, `Wordmark` | `components/brand/*` | Brand marks |
+| `Crest`, `CrownMark`, `Wordmark` | `components/brand/*` | Brand marks. When `CrownMark` is a clipped watermark, place the clip between the points and the base bars (viewBox y 34–37) so no sliver of a bar shows at the edge |
+| `DemoBadge` | `components/feedback/demo-badge.tsx` | Dashed "Demonstration content" pill — mandatory on every card rendering an `is_demo` record |
+| `FormationPitch` | `components/club/formation-pitch.tsx` | Interactive planned 4-3-3: phase tabs (roving tabindex, arrow/Home/End keys), position markers (`aria-pressed`), live role panel. Always captioned as the *planned* model |
+| `SpamGuardFields` | `components/forms/spam-guard-fields.tsx` | Honeypot + fill-time fields for every public form; pair with `inspectSubmission()` server-side |
+| `NewsletterSignup` | `features/newsletter/components/newsletter-signup.tsx` | Footer sign-up (dark surface). `id="newsletter"` is the anchor for "get news by email" links across the site |
 
 Form controls, dialogs, menus and tables are shadcn/ui (radix-nova)
 primitives themed through the semantic tokens above.
@@ -159,7 +168,8 @@ The design system includes rules about *what* may be shown:
 
 - No invented players, results, sponsors, trophies or statistics. When the
   database has nothing published, show an `EmptyState`.
-- Demonstration records (`is_demo = true`) are always visibly labelled.
+- Demonstration records (`is_demo = true`) are always visibly labelled with
+  `DemoBadge`.
 - Stock or training photography is never captioned as identifying a named
   Golden Queens player.
 - The planned 4-3-3 model and the club's vision are presented as
