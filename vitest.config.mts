@@ -1,0 +1,28 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+export default defineConfig({
+  resolve: {
+    alias: [
+      { find: /^@\//, replacement: `${fromRoot("./src")}/` },
+      // `server-only` throws outside Next's server bundle; tests run server code directly.
+      { find: /^server-only$/, replacement: fromRoot("./src/test/server-only-stub.ts") },
+    ],
+  },
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "text", "html"],
+      include: ["src/lib/**/*.ts", "src/db/**/*.ts", "src/config/**/*.ts", "src/components/**/*-utils.ts"],
+      // fonts/utils are framework wiring; motion holds animation timing constants only.
+      exclude: ["src/**/*.test.ts", "src/test/**", "src/lib/fonts.ts", "src/lib/utils.ts", "src/lib/motion.ts"],
+      thresholds: { lines: 80, functions: 80, statements: 80, branches: 75 },
+    },
+  },
+});

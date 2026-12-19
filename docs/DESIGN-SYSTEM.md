@@ -1,0 +1,166 @@
+# Golden Queens SC — Design System
+
+The visual language combines five directions from the brief: **cinematic**
+photography, **luxury sports** restraint, an **editorial magazine** type
+hierarchy, **interactive** moments (the 4-3-3 pitch, match centre) and
+**restrained motion**. Every colour is sampled from the club crest.
+
+All tokens live in [`src/app/globals.css`](../src/app/globals.css) inside
+Tailwind v4's `@theme` block, so each token is also a utility class
+(`bg-navy-900`, `text-display-lg`, `shadow-lift`, `ease-out-expo`…).
+
+---
+
+## 1. Colour
+
+### Brand scales
+
+| Scale | Anchor | Hex | Source / role |
+| --- | --- | --- | --- |
+| **Navy** | `navy-600` | `#032466` | Crest ring |
+| | `navy-900` | `#07112b` | "Midnight" — primary dark surface |
+| | `navy-950` | `#040a1c` | Deepest surface, footer, theme colour |
+| **Gold** | `gold-300` | `#ffd85a` | Crest crown — headline accent on dark |
+| | `gold-400` | `#fbc516` | Crest rim — primary CTA fill |
+| | `gold-700` | `#8c620b` | Gold *text* on light surfaces (WCAG AA) |
+| **Crimson** | `crimson-500` | `#b41320` | Crest disc — sparing accent, alerts |
+| **Ivory** | `ivory-50` | `#fdfbf6` | Warm off-white page background |
+| **Charcoal** | `charcoal-900` | `#14161c` | Deep neutral for body text on ivory |
+| **Stone** | `stone-200…600` | | Borders, muted text, dividers |
+
+Full 50–950 scales exist for navy, gold and crimson.
+
+### Rules
+
+- **Gold is a signal, not a wash.** Use it for one CTA, one accent word, the
+  active-nav bar, or a hairline rule. No gold gradients, no glow effects.
+- On **light** surfaces, gold text must be `gold-700` or darker. `gold-300/400`
+  is reserved for dark surfaces.
+- **Crimson** is an accent (crest details, live-match indicator, destructive
+  actions) and never a large background.
+- Dark sections add the `surface-dark` class, which remaps the semantic
+  tokens (`--background`, `--foreground`, `--border`, `--ring`…) so shadcn/ui
+  components automatically render correctly on navy. The `on-dark:` variant
+  styles any element inside a dark surface.
+
+### Semantic tokens (shadcn bridge)
+
+`background`, `foreground`, `primary`, `secondary`, `muted`, `accent`,
+`destructive`, `border`, `input` and `ring` map onto the brand scales in
+`:root` (light) and `.surface-dark` (dark). Prefer brand tokens in bespoke
+layouts and semantic tokens inside shared UI primitives.
+
+---
+
+## 2. Typography
+
+| Role | Family | Token / utility | Use |
+| --- | --- | --- | --- |
+| Display | **Sora** | `font-display` | Headlines, navigation, buttons |
+| Body | **Manrope** | `font-sans` (default) | Paragraphs, UI text |
+| Editorial | **Instrument Serif** (incl. italic) | `font-serif` | Pull quotes, magazine accents |
+| Athletic | **Big Shoulders** | `font-athletic` | Shirt numbers, scores, statistics |
+
+All families load through `next/font` ([`src/lib/fonts.ts`](../src/lib/fonts.ts)).
+Instrument Serif and Big Shoulders are not preloaded because they never
+appear above the fold on first paint.
+
+### Scale
+
+| Utility | Size (fluid) | Line height | Tracking |
+| --- | --- | --- | --- |
+| `text-display-2xl` | 3.4rem → 11.75rem | 0.86 | -0.045em |
+| `text-display-xl` | 2.9rem → 8rem | 0.90 | -0.04em |
+| `text-display-lg` | 2.4rem → 5.5rem | 0.95 | -0.035em |
+| `text-display-md` | 2rem → 3.75rem | 1.02 | -0.03em |
+| `text-display-sm` | 1.6rem → 2.5rem | 1.10 | -0.02em |
+| `text-lead` | 1.125rem → 1.375rem | 1.6 | — |
+| `text-eyebrow` | 0.75rem | 1.2 | 0.22em (uppercase) |
+
+The `eyebrow` utility combines the eyebrow size with uppercase, weight and
+tracking. Use `tabular` for aligned numerals in tables and scores.
+
+---
+
+## 3. Space & layout
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `gutter` | clamp(1.25rem → 3.5rem) | Horizontal page padding |
+| `section` | clamp(5rem → 10rem) | Vertical rhythm between major sections |
+| `section-sm` | clamp(3.5rem → 6rem) | Tighter sections, footers |
+| `header` | 4.5rem | Fixed header height (`--header-h`) |
+
+Containers: `container-site` (90rem) for most content, `container-wide`
+(112rem) for cinematic layouts, `max-w-prose` (44rem) for long-form reading.
+An extra `3xl` breakpoint (120rem) handles very large displays.
+
+---
+
+## 4. Shape & depth
+
+- **Radius** — deliberately tight: buttons `3px`, cards/panels `4px`
+  (`--radius: 0.5rem` drives the shadcn scale for form controls). Sharp
+  edges read as athletic and premium; avoid pill shapes except for tags.
+- **Shadows** — `shadow-hairline` (1px outline), `shadow-card` (resting),
+  `shadow-lift` (hover/raised), `shadow-cinematic` (hero panels, dropdowns).
+- **Texture** — the `grain` utility adds a subtle SVG film grain to dark
+  sections; `rule-gold` draws the short gold hairline used before eyebrows.
+
+---
+
+## 5. Motion
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `ease-out-expo` | cubic-bezier(0.16, 1, 0.3, 1) | Reveals, entrances |
+| `ease-out-quart` | cubic-bezier(0.25, 1, 0.5, 1) | Hover, small UI |
+| `ease-in-out-quart` | cubic-bezier(0.76, 0, 0.24, 1) | Looping cues |
+
+JavaScript durations ([`src/lib/motion.ts`](../src/lib/motion.ts)): `fast`
+0.15s · `base` 0.3s · `slow` 0.6s · `reveal` 0.9s · `cinematic` 1.2s.
+
+CSS animations: `animate-rise`, `animate-fade`, `animate-ken-burns` (slow
+hero photo drift), `animate-scroll-cue`, `animate-marquee`.
+
+**Principles**
+
+1. Motion clarifies — reveal content once as it enters; never loop decorative
+   motion near reading text.
+2. Animate only `transform`, `opacity` and `clip-path`.
+3. `prefers-reduced-motion` is honoured globally: Motion runs with
+   `reducedMotion="user"`, parallax switches off, and a CSS kill-switch
+   neutralises keyframe animations.
+4. Content is never hidden behind animation: server-rendered text is visible
+   without JavaScript (`<noscript>` override for `[data-reveal]`).
+
+---
+
+## 6. Components
+
+| Component | Location | Notes |
+| --- | --- | --- |
+| `Button` | `components/ui/button.tsx` | Variants: `default`, `gold`, `crimson`, `navy`, `outline`, `outline-light`, `secondary`, `ghost`, `destructive`, `link`; sizes `xs`–`xl` and icon sizes |
+| `PageHero` | `components/sections/page-hero.tsx` | Dark cinematic hero with optional photo, breadcrumbs, masked title reveal |
+| `SectionHeading` | `components/sections/section-heading.tsx` | Eyebrow + display title + lead + action slot |
+| `EmptyState` | `components/feedback/empty-state.tsx` | Elegant "nothing published yet" panels — used instead of placeholder data |
+| `ClubPhoto` | `components/media/club-photo.tsx` | `next/image` with blur placeholder and focal point from the photo manifest |
+| `Reveal`, `TextReveal`, `Parallax`, `Counter` | `components/motion/*` | Reduced-motion-aware motion primitives |
+| `Crest`, `CrownMark`, `Wordmark` | `components/brand/*` | Brand marks |
+
+Form controls, dialogs, menus and tables are shadcn/ui (radix-nova)
+primitives themed through the semantic tokens above.
+
+---
+
+## 7. Content integrity in the UI
+
+The design system includes rules about *what* may be shown:
+
+- No invented players, results, sponsors, trophies or statistics. When the
+  database has nothing published, show an `EmptyState`.
+- Demonstration records (`is_demo = true`) are always visibly labelled.
+- Stock or training photography is never captioned as identifying a named
+  Golden Queens player.
+- The planned 4-3-3 model and the club's vision are presented as
+  ambitions, not achievements.

@@ -4,6 +4,16 @@ export type NavChild = {
   description: string;
 };
 
+export type NavLink = {
+  label: string;
+  href: string;
+};
+
+export type NavGroup = {
+  title: string;
+  links: readonly NavLink[];
+};
+
 export type NavItem = {
   label: string;
   href: string;
@@ -54,7 +64,7 @@ export const mainNav: readonly NavItem[] = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export const footerNav = [
+export const footerNav: readonly NavGroup[] = [
   {
     title: "The Club",
     links: [
@@ -82,10 +92,10 @@ export const footerNav = [
       { label: "Search", href: "/search" },
     ],
   },
-] as const;
+];
 
-export const legalNav = [
+export const legalNav: readonly NavLink[] = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Safeguarding", href: "/safeguarding" },
-] as const;
+];

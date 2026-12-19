@@ -1,0 +1,391 @@
+import { eq, is } from "drizzle-orm";
+import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDb, type TestDatabase } from "@/test/db";
+import * as schema from "./schema";
+import {
+  academyApplications,
+  articles,
+  auditLogs,
+  fixtures,
+  galleries,
+  galleryItems,
+  mediaAssets,
+  newsletterSubscribers,
+  players,
+  rateLimits,
+  siteSettings,
+  users,
+} from "./schema";
+
+/*
+ * Runs the real SQL migrations against an in-memory Postgres and checks the
+ * integrity rules the database itself enforces (defence in depth behind the
+ * admin UI and server-side validation).
+ */
+
+let testDb: TestDatabase;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.close();
+});
+
+/** Postgres wraps constraint failures; surface the underlying message. */
+async function expectViolation(promise: Promise<unknown>, constraint: string) {
+  const error = await promise.then(
+    () => undefined,
+    (reason: unknown) => reason,
+  );
+  expect(error, `expected a violation of ${constraint}`).toBeInstanceOf(Error);
+  const messages = [String(error), String((error as { cause?: unknown }).cause ?? "")].join(" ");
+  expect(messages).toContain(constraint);
+}
+
+const basePlayer = {
+  firstName: "Demo",
+  lastName: "Player",
+  position: "midfielder" as const,
+  isDemo: true,
+};
+
+describe("users", () => {
+  it("defaults new accounts to the least-privileged role", async () => {
+    const [user] = await testDb.db
+      .insert(users)
+      .values({ email: "editor@example.org", name: "Editor", passwordHash: "hash" })
+      .returning();
+
+    expect(user?.role).toBe("editor");
+    expect(user?.isActive).toBe(true);
+  });
+
+  it("rejects duplicate email addresses", async () => {
+    await expectViolation(
+      testDb.db.insert(users).values({ email: "editor@example.org", name: "Copy", passwordHash: "hash" }),
+      "users_email_key",
+    );
+  });
+
+  it("rejects emails that were not normalised to lower case", async () => {
+    await expectViolation(
+      testDb.db.insert(users).values({ email: "Editor@Example.org", name: "Mixed", passwordHash: "hash" }),
+      "users_email_lowercase_check",
+    );
+  });
+});
+
+describe("players", () => {
+  it("allows a draft profile without publication consent", async () => {
+    const [player] = await testDb.db
+      .insert(players)
+      .values({ ...basePlayer, slug: "draft-player" })
+      .returning();
+
+    expect(player?.status).toBe("draft");
+    expect(player?.isDemo).toBe(true);
+  });
+
+  it("refuses to publish a profile without recorded consent", async () => {
+    await expectViolation(
+      testDb.db.insert(players).values({ ...basePlayer, slug: "no-consent", status: "published", publishedAt: new Date() }),
+      "players_consent_check",
+    );
+  });
+
+  it("refuses consent that does not record who gave it and when", async () => {
+    await expectViolation(
+      testDb.db.insert(players).values({
+        ...basePlayer,
+        slug: "flag-only",
+        status: "published",
+        publishedAt: new Date(),
+        publicationConsent: true,
+      }),
+      "players_consent_check",
+    );
+  });
+
+  it("publishes a profile once guardian consent is recorded", async () => {
+    const [player] = await testDb.db
+      .insert(players)
+      .values({
+        ...basePlayer,
+        slug: "consented",
+        status: "published",
+        publishedAt: new Date(),
+        publicationConsent: true,
+        consentGivenBy: "guardian",
+        consentRecordedAt: new Date(),
+      })
+      .returning();
+
+    expect(player?.status).toBe("published");
+  });
+
+  it("rejects impossible shirt numbers", async () => {
+    await expectViolation(
+      testDb.db.insert(players).values({ ...basePlayer, slug: "shirt-100", shirtNumber: 100 }),
+      "players_shirt_check",
+    );
+  });
+
+  it("refreshes updated_at on update", async () => {
+    const [before] = await testDb.db.select().from(players).where(eq(players.slug, "draft-player"));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const [after] = await testDb.db
+      .update(players)
+      .set({ bio: "Updated" })
+      .where(eq(players.slug, "draft-player"))
+      .returning();
+
+    expect(after!.updatedAt.getTime()).toBeGreaterThan(before!.updatedAt.getTime());
+  });
+});
+
+describe("fixtures", () => {
+  const baseFixture = { opponentName: "Opponent FC", kickoffAt: new Date("2026-09-12T15:00:00Z"), isDemo: true };
+
+  it("supports postponed and cancelled matches without a score", async () => {
+    const rows = await testDb.db
+      .insert(fixtures)
+      .values([
+        { ...baseFixture, status: "postponed", statusNote: "Waterlogged pitch" },
+        { ...baseFixture, status: "cancelled" },
+      ])
+      .returning();
+
+    expect(rows.map((row) => row.status)).toEqual(["postponed", "cancelled"]);
+  });
+
+  it("requires a full score before a match can be marked completed", async () => {
+    await expectViolation(
+      testDb.db.insert(fixtures).values({ ...baseFixture, status: "completed", goalsFor: 2 }),
+      "fixtures_completed_score_check",
+    );
+  });
+
+  it("refuses a score on a match that has not been played", async () => {
+    await expectViolation(
+      testDb.db.insert(fixtures).values({ ...baseFixture, status: "scheduled", goalsFor: 1, goalsAgainst: 0 }),
+      "fixtures_unplayed_score_check",
+    );
+  });
+
+  it("rejects negative scores", async () => {
+    await expectViolation(
+      testDb.db.insert(fixtures).values({ ...baseFixture, status: "completed", goalsFor: -1, goalsAgainst: 0 }),
+      "fixtures_score_check",
+    );
+  });
+});
+
+describe("articles", () => {
+  it("requires a publication date for published articles", async () => {
+    await expectViolation(
+      testDb.db.insert(articles).values({ slug: "no-date", title: "No date", status: "published" }),
+      "articles_published_at_check",
+    );
+  });
+});
+
+describe("media assets", () => {
+  it("requires a URL for images and a provider id for videos", async () => {
+    await expectViolation(testDb.db.insert(mediaAssets).values({ kind: "image" }), "media_assets_source_check");
+    await expectViolation(
+      testDb.db.insert(mediaAssets).values({ kind: "video", videoProvider: "youtube" }),
+      "media_assets_source_check",
+    );
+  });
+});
+
+describe("academy applications", () => {
+  const baseApplication = {
+    reference: "GQ-TEST-0001",
+    firstName: "Test",
+    lastName: "Applicant",
+    dateOfBirth: "2011-04-02",
+    phone: "+233000000000",
+    area: "Accra",
+    consentDataProcessing: true,
+    consentSafeguarding: true,
+    consentedAt: new Date(),
+  };
+
+  it("requires guardian details when a guardian gives consent", async () => {
+    await expectViolation(
+      testDb.db.insert(academyApplications).values({ ...baseApplication, consentGivenBy: "guardian" }),
+      "academy_applications_guardian_check",
+    );
+  });
+
+  it("requires data-processing and safeguarding consent", async () => {
+    await expectViolation(
+      testDb.db.insert(academyApplications).values({
+        ...baseApplication,
+        reference: "GQ-TEST-0002",
+        consentGivenBy: "applicant",
+        consentSafeguarding: false,
+      }),
+      "academy_applications_consent_check",
+    );
+  });
+
+  it("stores a complete guardian-consented application as received", async () => {
+    const [application] = await testDb.db
+      .insert(academyApplications)
+      .values({
+        ...baseApplication,
+        reference: "GQ-TEST-0003",
+        consentGivenBy: "guardian",
+        guardianName: "Test Guardian",
+        guardianPhone: "+233000000001",
+      })
+      .returning();
+
+    expect(application?.status).toBe("received");
+  });
+});
+
+describe("newsletter subscribers", () => {
+  it("prevents duplicate subscriptions for the same address", async () => {
+    const subscriber = { email: "fan@example.org", consentedAt: new Date() };
+    await testDb.db.insert(newsletterSubscribers).values(subscriber);
+
+    await expectViolation(
+      testDb.db.insert(newsletterSubscribers).values(subscriber),
+      "newsletter_subscribers_email_key",
+    );
+  });
+
+  it("rejects addresses that differ only by case", async () => {
+    await expectViolation(
+      testDb.db.insert(newsletterSubscribers).values({ email: "Fan@Example.org", consentedAt: new Date() }),
+      "newsletter_subscribers_email_lowercase_check",
+    );
+  });
+
+  it("requires a confirmation date for confirmed subscribers", async () => {
+    await expectViolation(
+      testDb.db
+        .insert(newsletterSubscribers)
+        .values({ email: "unconfirmed@example.org", status: "confirmed", consentedAt: new Date() }),
+      "newsletter_subscribers_confirmed_check",
+    );
+  });
+
+  it("stores a confirmation token only together with its expiry", async () => {
+    await expectViolation(
+      testDb.db
+        .insert(newsletterSubscribers)
+        .values({ email: "token@example.org", confirmTokenHash: "abc", consentedAt: new Date() }),
+      "newsletter_subscribers_token_pair_check",
+    );
+  });
+});
+
+describe("audit log", () => {
+  it("accepts new entries but rejects edits and deletions", async () => {
+    const [entry] = await testDb.db
+      .insert(auditLogs)
+      .values({ action: "player.publish", entityType: "player", entityId: "x", summary: "Published" })
+      .returning();
+
+    await expectViolation(
+      testDb.db.update(auditLogs).set({ summary: "Rewritten" }).where(eq(auditLogs.id, entry!.id)),
+      "append-only",
+    );
+    await expectViolation(testDb.db.delete(auditLogs).where(eq(auditLogs.id, entry!.id)), "append-only");
+  });
+
+  it("still lets an admin account be deleted, detaching it from its history", async () => {
+    const [admin] = await testDb.db
+      .insert(users)
+      .values({ email: "former-admin@example.org", name: "Former", passwordHash: "hash" })
+      .returning();
+    const [entry] = await testDb.db
+      .insert(auditLogs)
+      .values({ actorId: admin!.id, actorEmail: admin!.email, action: "login", entityType: "session" })
+      .returning();
+
+    await testDb.db.delete(users).where(eq(users.id, admin!.id));
+
+    const [kept] = await testDb.db.select().from(auditLogs).where(eq(auditLogs.id, entry!.id));
+    expect(kept?.actorId).toBeNull();
+    expect(kept?.actorEmail).toBe("former-admin@example.org");
+  });
+});
+
+describe("referential rules", () => {
+  const foreignKeys = Object.values(schema as Record<string, unknown>)
+    .filter((value): value is PgTable => is(value, PgTable))
+    .flatMap((table) => {
+      const config = getTableConfig(table);
+      return config.foreignKeys.map((fk) => {
+        const reference = fk.reference();
+        return {
+          link: `${config.name}.${reference.columns.map((column) => column.name).join(",")}`,
+          target: getTableConfig(reference.foreignTable).name,
+          onDelete: fk.onDelete,
+        };
+      });
+    });
+
+  it("only cascades deletes from a record to the rows that cannot exist without it", () => {
+    const cascading = foreignKeys.filter((fk) => fk.onDelete === "cascade").map((fk) => fk.link);
+
+    expect(cascading.sort()).toEqual([
+      "fixture_events.fixture_id",
+      "gallery_items.gallery_id",
+      "gallery_items.media_id",
+      "sessions.user_id",
+    ]);
+  });
+
+  it("detaches content and submissions instead of deleting them when a referenced record goes", () => {
+    const others = foreignKeys.filter((fk) => fk.onDelete !== "cascade");
+
+    expect(others.length).toBeGreaterThan(10);
+    for (const fk of others) expect(fk.onDelete, fk.link).toBe("set null");
+  });
+
+  it("keeps an article and a setting when the admin who wrote them is removed", async () => {
+    const [author] = await testDb.db
+      .insert(users)
+      .values({ email: "leaver@example.org", name: "Leaver", passwordHash: "hash" })
+      .returning();
+    await testDb.db.insert(articles).values({ slug: "kept", title: "Kept", authorId: author!.id });
+    await testDb.db.insert(siteSettings).values({ key: "contact", value: { phone: null }, updatedBy: author!.id });
+
+    await testDb.db.delete(users).where(eq(users.id, author!.id));
+
+    const [article] = await testDb.db.select().from(articles).where(eq(articles.slug, "kept"));
+    const [setting] = await testDb.db.select().from(siteSettings).where(eq(siteSettings.key, "contact"));
+    expect(article?.authorId).toBeNull();
+    expect(setting?.updatedBy).toBeNull();
+  });
+
+  it("removes a gallery's items, but not the media library, when the gallery is deleted", async () => {
+    const [media] = await testDb.db.insert(mediaAssets).values({ kind: "image", url: "/x.jpg" }).returning();
+    const [gallery] = await testDb.db.insert(galleries).values({ slug: "g", title: "Gallery" }).returning();
+    await testDb.db.insert(galleryItems).values({ galleryId: gallery!.id, mediaId: media!.id });
+
+    await testDb.db.delete(galleries).where(eq(galleries.id, gallery!.id));
+
+    expect(await testDb.db.select().from(galleryItems).where(eq(galleryItems.galleryId, gallery!.id))).toEqual([]);
+    expect(await testDb.db.select().from(mediaAssets).where(eq(mediaAssets.id, media!.id))).toHaveLength(1);
+  });
+});
+
+describe("rate limits", () => {
+  it("stores counters keyed by action and client hash", async () => {
+    const resetAt = new Date(Date.now() + 60_000);
+    await testDb.db.insert(rateLimits).values({ key: "contact:abc", hits: 1, resetAt });
+    const [row] = await testDb.db.select().from(rateLimits).where(eq(rateLimits.key, "contact:abc"));
+
+    expect(row?.hits).toBe(1);
+  });
+});
