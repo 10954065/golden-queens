@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { breadcrumbJsonLd, pageMetadata, serializeJsonLd } from "./seo";
+import { breadcrumbJsonLd, pageMetadata, serializeJsonLd, withDemoRobots } from "./seo";
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://club.example.org");
@@ -23,6 +23,21 @@ describe("pageMetadata", () => {
       locale: "en_GB",
     });
     expect(metadata.twitter).toMatchObject({ title: "The Club | Golden Queens SC", description: "Our story." });
+  });
+});
+
+describe("withDemoRobots", () => {
+  const base = pageMetadata({ title: "The Squad", description: "Players.", path: "/team" });
+
+  it("keeps pages showing demonstration records out of search results", () => {
+    const metadata = withDemoRobots(base, true);
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates).toEqual(base.alternates);
+    expect(base.robots).toBeUndefined();
+  });
+
+  it("leaves pages with only real records untouched", () => {
+    expect(withDemoRobots(base, false)).toBe(base);
   });
 });
 

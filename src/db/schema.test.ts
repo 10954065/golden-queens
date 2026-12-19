@@ -16,6 +16,7 @@ import {
   players,
   rateLimits,
   siteSettings,
+  staff,
   users,
 } from "./schema";
 
@@ -127,6 +128,24 @@ describe("players", () => {
     expect(player?.status).toBe("published");
   });
 
+  it("only accepts URL-safe slugs", async () => {
+    for (const slug of ["Upper-Case", "two  spaces", "trailing-", "double--hyphen", "under_score"]) {
+      await expectViolation(testDb.db.insert(players).values({ ...basePlayer, slug }), "players_slug_check");
+    }
+  });
+
+  it("reserves slugs that would shadow fixed /team routes", async () => {
+    await expectViolation(testDb.db.insert(players).values({ ...basePlayer, slug: "staff" }), "players_slug_check");
+  });
+
+  it("stores the public profile sections as optional text", async () => {
+    const [player] = await testDb.db
+      .insert(players)
+      .values({ ...basePlayer, slug: "profile-sections", footballBackground: "Started at school.", developmentFocus: null })
+      .returning();
+    expect(player).toMatchObject({ footballBackground: "Started at school.", developmentFocus: null });
+  });
+
   it("rejects impossible shirt numbers", async () => {
     await expectViolation(
       testDb.db.insert(players).values({ ...basePlayer, slug: "shirt-100", shirtNumber: 100 }),
@@ -190,6 +209,26 @@ describe("articles", () => {
       testDb.db.insert(articles).values({ slug: "no-date", title: "No date", status: "published" }),
       "articles_published_at_check",
     );
+  });
+});
+
+describe("staff", () => {
+  const baseStaff = { name: "Demo Coach", roleTitle: "Head Coach", department: "coaching" as const, isDemo: true };
+
+  it("only accepts URL-safe slugs", async () => {
+    await expectViolation(testDb.db.insert(staff).values({ ...baseStaff, slug: "Head Coach" }), "staff_slug_check");
+  });
+
+  it("refuses to publish a profile without recorded consent", async () => {
+    await expectViolation(
+      testDb.db.insert(staff).values({ ...baseStaff, slug: "no-consent", status: "published", publishedAt: new Date() }),
+      "staff_consent_check",
+    );
+  });
+
+  it("defaults to no qualifications rather than invented ones", async () => {
+    const [member] = await testDb.db.insert(staff).values({ ...baseStaff, slug: "demo-coach" }).returning();
+    expect(member?.qualifications).toEqual([]);
   });
 });
 

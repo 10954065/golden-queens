@@ -6,7 +6,7 @@ import { learningElements } from "@/content/club";
 /** How coaching progresses, and what is part of every player's learning. */
 export function CoachingApproach() {
   return (
-    <section aria-labelledby="coaching-heading" className="bg-white py-section">
+    <section id="coaching" aria-labelledby="coaching-heading" className="bg-white py-section">
       <div className="container-site">
         <SectionHeading
           id="coaching-heading"

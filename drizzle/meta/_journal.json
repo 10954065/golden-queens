@@ -22,6 +22,13 @@
       "when": 1797673520474,
       "tag": "0002_club_milestones",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797694209452,
+      "tag": "0003_player_profile_details",
+      "breakpoints": true
     }
   ]
 }

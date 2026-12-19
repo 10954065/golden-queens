@@ -158,13 +158,21 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `ClubPhoto` | `components/media/club-photo.tsx` | `next/image` with blur placeholder and focal point from the photo manifest |
 | `Reveal`, `TextReveal`, `Parallax`, `Counter` | `components/motion/*` | Reduced-motion-aware motion primitives |
 | `Crest`, `CrownMark`, `Wordmark` | `components/brand/*` | Brand marks. When `CrownMark` is a clipped watermark, place the clip between the points and the base bars (viewBox y 34–37) so no sliver of a bar shows at the edge |
-| `DemoBadge` | `components/feedback/demo-badge.tsx` | Dashed "Demonstration content" pill — mandatory on every card rendering an `is_demo` record |
+| `DemoBadge` | `components/feedback/demo-badge.tsx` | Dashed "Demonstration content" pill — mandatory on every card rendering an `is_demo` record. `compact` shows "Demo" on small screens for narrow cards; screen readers always hear the full label |
 | `FormationPitch` | `components/club/formation-pitch.tsx` | Interactive planned 4-3-3: phase tabs (roving tabindex, arrow/Home/End keys), position markers (`aria-pressed`), live role panel. Always captioned as the *planned* model |
 | `PitchMarkings` | `components/club/pitch-markings.tsx` | Decorative pitch lines (`aria-hidden`) shared by `FormationPitch` and the static mini formation in `IdentityTeaser` |
 | `OnThisPage` | `components/sections/on-this-page.tsx` | Pill links to the sections of a long page, passed as `PageHero` children. Each anchor must match a section `id` |
 | `ClubTimeline` | `components/club/club-timeline.tsx` | Editorial timeline: the founding entry (2026, from the backstory), then milestones published in `club_milestones`, then an open "next chapter" entry. Never add a milestone in code |
 | `JsonLd` | `components/seo/json-ld.tsx` | Renders structured data with `<` escaped. Only pass server-built objects (e.g. `breadcrumbJsonLd`), never user input or unverified claims |
 | `valueIcons` | `components/club/value-icons.ts` | The single icon mapping for the four club values. Use it everywhere a value is shown |
+| `SpamGuardFields` | `components/forms/spam-guard-fields.tsx` | Honeypot + fill-time fields for every public form; pair with `inspectSubmission()` server-side |
+| `NewsletterSignup` | `features/newsletter/components/newsletter-signup.tsx` | Footer sign-up (dark surface). `id="newsletter"` is the anchor for "get news by email" links across the site |
+| `SquadPlayerCard` | `components/squad/player-card.tsx` | 3:4 portrait card linking to `/team/[slug]`: a consented photo, or the crown and initials on navy (never a stand-in photo); outlined shirt number; compact `DemoBadge`. Grids are two columns on mobile, four from `lg` |
+| `SquadBrowser` | `components/squad/squad-browser.tsx` | Client filtering over the server-rendered squad: native radio pills (position with counts; squad only when more than one exists), accent-insensitive search by name or shirt number, URL state (`?position=&squad=&q=`) via `history.replaceState`, `aria-live` result summary. "Clear filters" returns focus to the search field |
+| `SquadComingSoon` | `components/squad/squad-coming-soon.tsx` | Empty-squad panel (homepage and `/team`). Pass `headingLevel` so the outline never skips a level |
+| `PlayerHero`, `PlayerStory` | `components/squad/player-hero.tsx`, `player-story.tsx` | Profile hero (facts `dl`, giant outlined number) and the Biography / Football background / Development sections. Empty sections are omitted; the match record appears only when published match events exist |
+| `StaffProfileCard`, `TechnicalTeam` | `components/team/*` | Staff grouped by department (coaching first) with bio and qualifications exactly as entered; an `EmptyState` until appointments are published |
+| `NotFoundContent` | `components/feedback/not-found-content.tsx` | The 404 panel without chrome. `app/not-found.tsx` wraps it in header and footer for unmatched URLs; `app/(site)/not-found.tsx` renders it inside the site layout when a page calls `notFound()` |
 
 Page metadata comes from `pageMetadata({ title, description, path })` in
 [`src/lib/seo.ts`](../src/lib/seo.ts), which sets the canonical URL, Open
@@ -174,8 +182,13 @@ layout's rather than merging with it, so always use the helper.
 Club copy lives in [`src/content/club.ts`](../src/content/club.ts). Wording
 taken from the backstory is kept verbatim; anything restated (for example
 the mission line) is marked in a comment for the club to confirm.
-| `SpamGuardFields` | `components/forms/spam-guard-fields.tsx` | Honeypot + fill-time fields for every public form; pair with `inspectSubmission()` server-side |
-| `NewsletterSignup` | `features/newsletter/components/newsletter-signup.tsx` | Footer sign-up (dark surface). `id="newsletter"` is the anchor for "get news by email" links across the site |
+
+Slugs from the URL are checked with `isValidSlug()`
+([`src/lib/slug.ts`](../src/lib/slug.ts)) before any database lookup; the
+same pattern backs the `players` and `staff` slug CHECK constraints.
+Free-text profile fields are rendered with `toParagraphs()` (blank lines
+start a new paragraph) and placeholders use `initials()`, both in
+[`src/lib/text.ts`](../src/lib/text.ts).
 
 Form controls, dialogs, menus and tables are shadcn/ui (radix-nova)
 primitives themed through the semantic tokens above.
@@ -198,3 +211,10 @@ The design system includes rules about *what* may be shown:
 - The club timeline shows only confirmed milestones. Apart from the
   founding, every entry comes from the database, and demonstration
   milestones show `DemoBadge`.
+- The squad and technical team show only published profiles with recorded
+  consent. Nothing is filled in for a missing field: an empty profile says
+  "More to come", and statistics appear only when they can be counted from
+  published match results. Any page showing a demonstration profile is
+  `noindex` (`withDemoRobots()` in `src/lib/seo.ts`).
+- Staff roles and qualifications are shown exactly as the club enters them
+  and are never inferred or embellished.

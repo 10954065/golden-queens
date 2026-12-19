@@ -58,6 +58,18 @@ export function toMilestoneDateTime(year: number, month: number | null): string 
   return month == null ? String(year) : `${year}-${String(month).padStart(2, "0")}`;
 }
 
+/**
+ * "March 2026" from an ISO calendar date ("2026-03-14"), for dates where the
+ * day adds nothing (a player joining the club). Null when the value is not a date.
+ */
+export function formatMonthYear(isoDate: string): string | null {
+  const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(isoDate);
+  if (!match) return null;
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return null;
+  return formatMilestoneDate(Number(match[1]), month);
+}
+
 /** Machine-readable value for <time dateTime>. */
 export function toIsoString(date: Date): string {
   return date.toISOString();

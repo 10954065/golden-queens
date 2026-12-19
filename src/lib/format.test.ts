@@ -4,6 +4,7 @@ import {
   formatLongDate,
   formatMatchDay,
   formatMilestoneDate,
+  formatMonthYear,
   toIsoString,
   toMilestoneDateTime,
 } from "./format";
@@ -37,5 +38,17 @@ describe("milestone dates", () => {
     expect(formatMilestoneDate(2026, 3)).toBe("March 2026");
     expect(formatMilestoneDate(2027, 12)).toBe("December 2027");
     expect(toMilestoneDateTime(2026, 3)).toBe("2026-03");
+  });
+});
+
+describe("formatMonthYear", () => {
+  it("shows the month and year of a calendar date", () => {
+    expect(formatMonthYear("2026-03-14")).toBe("March 2026");
+  });
+
+  it("rejects values that are not calendar dates", () => {
+    expect(formatMonthYear("2026-13-01")).toBeNull();
+    expect(formatMonthYear("March 2026")).toBeNull();
+    expect(formatMonthYear("2026-03")).toBeNull();
   });
 });

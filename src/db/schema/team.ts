@@ -2,7 +2,11 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { id, isDemo, timestamps, tstz } from "./columns";
 import { contentStatus, playerPosition, squadGroup, staffDepartment } from "./enums";
+import { SLUG_PATTERN } from "../../lib/slug";
 import { mediaAssets } from "./media";
+
+/** Player slugs that would shadow a fixed route under /team. */
+export const RESERVED_PLAYER_SLUGS = ["staff"] as const;
 
 /**
  * Public squad profiles. Deliberately holds no date of birth, contact
@@ -27,6 +31,10 @@ export const players = pgTable(
     nationality: text("nationality"),
     joinedOn: date("joined_on", { mode: "string" }),
     bio: text("bio"),
+    /** How she came to the game and where she has played before. */
+    footballBackground: text("football_background"),
+    /** What she is currently developing, as the coaches describe it for the public profile. */
+    developmentFocus: text("development_focus"),
     photoId: uuid("photo_id").references(() => mediaAssets.id, { onDelete: "set null" }),
     publicationConsent: boolean("publication_consent").notNull().default(false),
     /** Who gave publication consent: the player, or a parent/guardian for a minor. */
@@ -41,6 +49,10 @@ export const players = pgTable(
   },
   (t) => [
     uniqueIndex("players_slug_key").on(t.slug),
+    check(
+      "players_slug_check",
+      sql`${t.slug} ~ ${sql.raw(`'${SLUG_PATTERN}'`)} AND ${t.slug} NOT IN (${sql.raw(RESERVED_PLAYER_SLUGS.map((slug) => `'${slug}'`).join(", "))})`,
+    ),
     index("players_listing_idx").on(t.status, t.squad, t.position, t.sortOrder),
     index("players_photo_idx").on(t.photoId),
     check(
@@ -85,6 +97,7 @@ export const staff = pgTable(
   },
   (t) => [
     uniqueIndex("staff_slug_key").on(t.slug),
+    check("staff_slug_check", sql`${t.slug} ~ ${sql.raw(`'${SLUG_PATTERN}'`)}`),
     index("staff_listing_idx").on(t.status, t.department, t.sortOrder),
     index("staff_photo_idx").on(t.photoId),
     check(

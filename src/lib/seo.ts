@@ -32,6 +32,14 @@ export function pageMetadata({ title, description, path }: PageMetadataInput): M
   };
 }
 
+/**
+ * Keeps a page that shows demonstration records out of search results (links
+ * are still followed), so sample content is never indexed as club information.
+ */
+export function withDemoRobots(metadata: Metadata, showsDemoContent: boolean): Metadata {
+  return showsDemoContent ? { ...metadata, robots: { index: false, follow: true } } : metadata;
+}
+
 export interface BreadcrumbEntry {
   name: string;
   path: string;

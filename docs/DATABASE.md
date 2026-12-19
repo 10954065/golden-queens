@@ -44,7 +44,7 @@ add a new one instead.
 | --- | --- | --- |
 | `auth.ts` | `users`, `sessions` | Roles: `super_admin`, `content_admin`, `editor`. Sessions are keyed by the SHA-256 of the cookie token |
 | `media.ts` | `media_assets`, `galleries`, `gallery_items` | Images via a storage driver; videos as provider embeds |
-| `team.ts` | `players`, `staff` | No dates of birth or contact details. Publishing requires recorded consent (DB check) |
+| `team.ts` | `players`, `staff` | No dates of birth or contact details. Publishing requires recorded consent (DB check). Profile text: `bio`, `football_background`, `development_focus` (all optional) |
 | `content.ts` | `news_categories`, `articles`, `club_milestones` | Markdown bodies; published articles and milestones require a publication date |
 | `matches.ts` | `competitions`, `fixtures`, `fixture_events` | Statuses: scheduled, live, completed, postponed, cancelled. Completed matches require a score |
 | `submissions.ts` | `academy_applications`, `partnership_enquiries`, `contact_messages`, `newsletter_subscribers` | **Private personal data** — admin-only, never exposed publicly |
@@ -75,12 +75,39 @@ add a new one instead.
 - Deleting an admin account never deletes the content or submissions they
   touched (`ON DELETE SET NULL`). Only sessions, gallery items and match
   events cascade with their parent record.
+- Player and staff slugs must be URL-safe (`^[a-z0-9]+(-[a-z0-9]+)*$`, the
+  same pattern as `src/lib/slug.ts`, migration `0003`). Player slugs may not
+  be `staff`, which would shadow the fixed `/team/staff` route.
 - Club milestones cannot predate the founding: `year >= 2026`, and `month`
   is either empty (year-only milestone) or 1–12. The About page timeline
   lists only published milestones whose `published_at` has passed, capped at
   100 rows.
 - Every content table has `is_demo`; demonstration records are always
-  labelled on the public site.
+  labelled on the public site, and demo player profiles are `noindex`.
+
+### Public squad and staff queries
+
+- `/team`, `/team/[slug]` and `/team/staff` list only rows that are
+  `published`, have `publication_consent` and a `published_at` that has
+  passed. Photos are shown only from image assets with
+  `usage_consent_confirmed`; otherwise the card shows the player's initials.
+- Public types (`PlayerCard`, `PlayerProfile`, `StaffProfile`) carry no
+  consent details; listings are capped (200 players, 100 staff).
+- Player statistics are never entered by hand. Goals (`goal`,
+  `penalty_goal`), yellow and red cards are counted from `fixture_events`
+  for Golden Queens on fixtures that are `completed` **and** published. A
+  real player's statistics never include demo fixtures; with no events the
+  profile shows no statistics panel at all.
+- Public reads are cached for up to an hour and tagged `players`, `staff`,
+  `media` and `fixtures` (`src/lib/cache-tags.ts`). Every admin mutation
+  that publishes, unpublishes, changes consent or swaps a photo **must** call
+  `updateTag` for the affected tags, so a withdrawn consent takes effect
+  immediately rather than when the cache expires.
+- Publication consent covers the player's full name and photo: a profile
+  shows the full name alongside any `known_as` name, and the admin consent
+  wording must say so. Player and staff photos need meaningful `alt_text`.
+- Pages that list demonstration records (`/team`, `/team/staff`, a demo
+  profile) are `noindex` via `withDemoRobots()` in `src/lib/seo.ts`.
 
 ### Privacy
 
