@@ -52,4 +52,16 @@ describe("database client with configuration", () => {
     expect(isDatabaseConfigured()).toBe(true);
     expect(getDb()).toBe(getDb());
   });
+
+  it("sends no startup parameter that a pooled connection string rejects", async () => {
+    // Neon's default DATABASE_URL goes through PgBouncer, which refuses a
+    // connection whose startup packet carries statement_timeout.
+    vi.stubEnv("DATABASE_URL", "postgres://user:pass@127.0.0.1:1/never_connected");
+    const { getDb } = await loadClient();
+
+    const pool = Reflect.get(getDb(), "$client") as { options: Record<string, unknown> };
+
+    expect(pool.options).not.toHaveProperty("statement_timeout");
+    expect(pool.options.query_timeout).toBe(15_000);
+  });
 });

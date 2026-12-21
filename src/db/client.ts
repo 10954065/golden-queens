@@ -22,7 +22,10 @@ const POOL_MAX_CONNECTIONS = 10;
 const POOL_IDLE_TIMEOUT_MS = 30_000;
 // Fail fast instead of hanging a request when Postgres is down or saturated.
 const POOL_CONNECTION_TIMEOUT_MS = 5_000;
-const STATEMENT_TIMEOUT_MS = 15_000;
+// Enforced by the client, not with statement_timeout: node-postgres sends that
+// in the startup packet, and pooled connection strings (PgBouncer, as in Neon's
+// default DATABASE_URL) refuse the connection when it is there.
+const QUERY_TIMEOUT_MS = 15_000;
 
 // Survive dev hot-reloads without leaking a new pool on every edit.
 const globalForDb = globalThis as typeof globalThis & { __gqDb?: Database };
@@ -42,7 +45,7 @@ export function getDb(): Database {
     max: POOL_MAX_CONNECTIONS,
     idleTimeoutMillis: POOL_IDLE_TIMEOUT_MS,
     connectionTimeoutMillis: POOL_CONNECTION_TIMEOUT_MS,
-    statement_timeout: STATEMENT_TIMEOUT_MS,
+    query_timeout: QUERY_TIMEOUT_MS,
   });
   // An idle client erroring (e.g. the server restarting) must not crash the process.
   pool.on("error", (error) => {

@@ -12,6 +12,7 @@ feature reports that it is not configured — it never pretends to work.
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, Open Graph, email links | `https://…` | Falls back to `http://localhost:3100` |
 | `DATABASE_URL` | All dynamic content, forms, admin | `postgres://user:pass@host:port/db` | Public pages show empty states; forms and admin report that the database is not configured |
+| `DATABASE_URL_UNPOOLED` | Running migrations on deploy (direct, unpooled connection) | `postgres://…` | Migrations use `DATABASE_URL` |
 | `AUTH_SECRET` | Admin sessions, unsubscribe links, IP hashing for rate limits | ≥ 32 random characters | Features needing it refuse to run with a clear error. **Mandatory in production whenever `DATABASE_URL` is set** — startup fails without it |
 | `RESEND_API_KEY` | Sending email (confirmations, notifications) | `re_…` | See [Email](#email) — logged in development, refused in production |
 | `MAIL_FROM` | Sender identity for email | `Name <address@domain>` | Same as a missing `RESEND_API_KEY`: both are needed to send |

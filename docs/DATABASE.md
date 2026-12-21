@@ -243,14 +243,25 @@ notice:
 ## Production
 
 Use a managed PostgreSQL (for example Neon or Supabase via the Vercel
-Marketplace). Set `DATABASE_URL` and run `npm run db:migrate` as part of each
-deploy, before the new version receives traffic. The migration script takes
-a Postgres advisory lock, so concurrent deploys cannot race.
+Marketplace). On Vercel, `vercel.json` runs
+[`scripts/vercel-build.sh`](../scripts/vercel-build.sh) as the build command:
+production builds with `DATABASE_URL` set run `npm run db:migrate` and
+`npm run db:seed` before `next build`, so the schema is current before the new
+version receives traffic. A failed migration fails the build and the previous
+deployment keeps serving. Preview builds never migrate, because a preview may
+share the production database. The migration script takes a Postgres advisory
+lock, so concurrent deploys cannot race.
 
 - Providers that require TLS supply `?sslmode=require` in the connection
   string; keep it.
-- On serverless hosting, prefer the provider's **pooled** connection string.
-  The app pool is capped at 10 connections per instance, with a 5 s
-  connection timeout and a 15 s statement timeout so a database outage fails
-  fast instead of hanging requests.
+- On serverless hosting, give the app the provider's **pooled** connection
+  string as `DATABASE_URL`, and the direct one as `DATABASE_URL_UNPOOLED`
+  (Neon's Vercel integration sets both). Migrations use the direct one: their
+  advisory lock is held for a whole session, which a transaction pooler
+  cannot do.
+- The app pool is capped at 10 connections per instance, with a 5 s
+  connection timeout and a 15 s query timeout so a database outage fails fast
+  instead of hanging requests. The query timeout is enforced by the client:
+  `statement_timeout` would travel in the connection's startup packet, which
+  pooled connections (PgBouncer) reject.
 - `AUTH_SECRET` is mandatory in production whenever `DATABASE_URL` is set.
