@@ -43,6 +43,13 @@
       "when": 1797717227484,
       "tag": "0005_event_subject_check",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797807273857,
+      "tag": "0006_application_guardian_rules",
+      "breakpoints": true
     }
   ]
 }

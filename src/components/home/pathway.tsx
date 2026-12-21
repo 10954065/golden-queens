@@ -26,9 +26,21 @@ const stages = [
   },
 ] as const;
 
-export function Pathway() {
+type PathwayLink = { label: string; href: string };
+
+type PathwayProps = {
+  /** Anchor id for in-page navigation. */
+  id?: string;
+  /** The closing call to action; defaults to the academy page. */
+  action?: PathwayLink;
+};
+
+const DEFAULT_ACTION: PathwayLink = { label: "About the academy", href: "/academy" };
+
+export function Pathway({ id, action = DEFAULT_ACTION }: PathwayProps) {
   return (
     <section
+      id={id}
       aria-labelledby="pathway-heading"
       className="surface-dark relative isolate overflow-hidden bg-crimson-900 py-section text-ivory-50"
     >
@@ -36,7 +48,8 @@ export function Pathway() {
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_100%_0%,rgb(180_19_32/0.45),transparent_65%),radial-gradient(60%_70%_at_0%_100%,rgb(4_10_28/0.7),transparent_70%)]"
       />
-      <CrownMark className="pointer-events-none absolute -right-20 -bottom-30 -z-10 w-[38rem] text-white/[0.04]" />
+      {/* Narrow screens would show only the crown's base bars, as stray stripes: keep it to md and up. */}
+      <CrownMark className="pointer-events-none absolute -right-20 -bottom-30 -z-10 hidden w-[38rem] text-white/[0.04] md:block" />
 
       <div className="container-site">
         <SectionHeading
@@ -83,8 +96,8 @@ export function Pathway() {
             </p>
           </div>
           <Button asChild variant="gold" size="lg" className="shrink-0">
-            <Link href="/academy">
-              About the academy <ArrowRight aria-hidden />
+            <Link href={action.href}>
+              {action.label} <ArrowRight aria-hidden />
             </Link>
           </Button>
         </Reveal>

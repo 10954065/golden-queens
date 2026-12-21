@@ -79,3 +79,31 @@ describe("0005_event_subject_check", () => {
     ).rejects.toThrow(/fixture_events_subject_check/);
   });
 });
+
+// Continues on the database migrated to 0005 by the tests above.
+describe("0006_application_guardian_rules", () => {
+  it("keeps existing applications and then enforces guardian consent for minors", async () => {
+    await client.exec(`
+      INSERT INTO academy_applications
+        (reference, first_name, last_name, date_of_birth, phone, area, consent_given_by,
+         consent_data_processing, consent_safeguarding, consented_at)
+      VALUES
+        ('GQ-OLD-0001', 'Adult', 'Applicant', '1998-01-15', '+233000000010', 'Accra', 'applicant', true, true, '2026-11-01T10:00:00Z');
+    `);
+
+    await client.exec(migrationSql("0006_application_guardian_rules"));
+
+    const { rows } = await client.query<{ reference: string; experience_level: string | null }>(
+      "SELECT reference, experience_level FROM academy_applications",
+    );
+    expect(rows).toEqual([{ reference: "GQ-OLD-0001", experience_level: null }]);
+    await expect(
+      client.exec(`
+        INSERT INTO academy_applications
+          (reference, first_name, last_name, date_of_birth, phone, area, consent_given_by,
+           consent_data_processing, consent_safeguarding, consented_at)
+        VALUES ('GQ-NEW-0001', 'Young', 'Player', '2012-05-01', '+233000000011', 'Accra', 'applicant', true, true, now());
+      `),
+    ).rejects.toThrow(/academy_applications_minor_consent_check/);
+  });
+});

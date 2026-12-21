@@ -15,7 +15,7 @@ feature reports that it is not configured — it never pretends to work.
 | `AUTH_SECRET` | Admin sessions, unsubscribe links, IP hashing for rate limits | ≥ 32 random characters | Features needing it refuse to run with a clear error. **Mandatory in production whenever `DATABASE_URL` is set** — startup fails without it |
 | `RESEND_API_KEY` | Sending email (confirmations, notifications) | `re_…` | See [Email](#email) — logged in development, refused in production |
 | `MAIL_FROM` | Sender identity for email | `Name <address@domain>` | Same as a missing `RESEND_API_KEY`: both are needed to send |
-| `CLUB_INBOX_EMAIL` | Notifying the club of new submissions | email address | Submissions are stored and visible in /admin only |
+| `CLUB_INBOX_EMAIL` | Notifying the club of new submissions (player applications today) | email address | Submissions are stored and visible in /admin only |
 | `BLOB_READ_WRITE_TOKEN` | Media uploads in production (Vercel Blob) | token | Uploads go to `public/uploads` (development only) |
 
 Generate a secret with:
@@ -37,6 +37,12 @@ domain must be verified in Resend.
 | Either missing, `NODE_ENV=development` (explicitly set, as `next dev` does) | The full email, links included, is printed to the server console and treated as delivered — use it to test confirmation links locally |
 | Either missing, any other environment — including an unset `NODE_ENV` | Nothing is sent or logged. The newsletter form tells visitors sign-up is temporarily unavailable rather than claiming success |
 | Resend returns an error | Logged on the server; the visitor sees the same "temporarily unavailable" message |
+
+Player applications behave differently: the application is the record, so
+it is saved whether or not email can be sent, and the family always gets
+its reference on screen. The acknowledgement (when an email address was
+given) and the club notification are extras, and both carry the reference
+only. See [Player applications](DATABASE.md#player-applications).
 
 Newsletter sign-up is double opt-in: the confirmation email carries a
 single-use link valid for 48 hours. The welcome email sent after

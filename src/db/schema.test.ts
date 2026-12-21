@@ -421,16 +421,89 @@ describe("academy applications", () => {
     );
   });
 
+  it("requires the guardian's relationship to the player, not only a name and phone", async () => {
+    await expectViolation(
+      testDb.db.insert(academyApplications).values({
+        ...baseApplication,
+        consentGivenBy: "guardian",
+        guardianName: "Test Guardian",
+        guardianPhone: "0240000000",
+      }),
+      "academy_applications_guardian_check",
+    );
+  });
+
   it("requires data-processing and safeguarding consent", async () => {
     await expectViolation(
       testDb.db.insert(academyApplications).values({
         ...baseApplication,
         reference: "GQ-TEST-0002",
+        dateOfBirth: "1999-04-02",
         consentGivenBy: "applicant",
         consentSafeguarding: false,
       }),
       "academy_applications_consent_check",
     );
+  });
+
+  it("does not let a player under 18 consent alone", async () => {
+    await expectViolation(
+      testDb.db.insert(academyApplications).values({
+        ...baseApplication,
+        reference: "GQ-TEST-0004",
+        dateOfBirth: "2008-12-21",
+        consentGivenBy: "applicant",
+        consentedAt: new Date("2026-12-20T23:30:00Z"),
+      }),
+      "academy_applications_minor_consent_check",
+    );
+  });
+
+  it("lets a player consent for herself from her 18th birthday", async () => {
+    const [application] = await testDb.db
+      .insert(academyApplications)
+      .values({
+        ...baseApplication,
+        reference: "GQ-TEST-0005",
+        dateOfBirth: "2008-12-20",
+        consentGivenBy: "applicant",
+        consentedAt: new Date("2026-12-20T00:10:00Z"),
+      })
+      .returning();
+
+    expect(application?.consentGivenBy).toBe("applicant");
+  });
+
+  it("needs the player's own phone when she applies for herself", async () => {
+    await expectViolation(
+      testDb.db.insert(academyApplications).values({
+        ...baseApplication,
+        reference: "GQ-TEST-0006",
+        dateOfBirth: "1999-04-02",
+        phone: null,
+        consentGivenBy: "applicant",
+      }),
+      "academy_applications_contact_check",
+    );
+  });
+
+  it("keeps a minor's own phone optional when a guardian is the contact", async () => {
+    const [application] = await testDb.db
+      .insert(academyApplications)
+      .values({
+        ...baseApplication,
+        reference: "GQ-TEST-0007",
+        phone: null,
+        experienceLevel: "new_to_football",
+        consentGivenBy: "guardian",
+        guardianName: "Test Guardian",
+        guardianRelationship: "mother",
+        guardianPhone: "+233000000002",
+      })
+      .returning();
+
+    expect(application?.phone).toBeNull();
+    expect(application?.experienceLevel).toBe("new_to_football");
   });
 
   it("stores a complete guardian-consented application as received", async () => {
@@ -441,6 +514,7 @@ describe("academy applications", () => {
         reference: "GQ-TEST-0003",
         consentGivenBy: "guardian",
         guardianName: "Test Guardian",
+        guardianRelationship: "legal_guardian",
         guardianPhone: "+233000000001",
       })
       .returning();

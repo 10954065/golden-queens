@@ -72,6 +72,13 @@ add a new one instead.
   `actor_id` when an admin account is deleted.
 - An academy application must carry data-processing and safeguarding
   consent; when a guardian consents, guardian name and phone are required.
+  Migration `0006` tightens this: a guardian must also give their
+  relationship to the player, a player who completes the form herself must
+  give her own phone (`academy_applications_contact_check`), and must be 18
+  or over on the day of consent (`academy_applications_minor_consent_check`,
+  measured in UTC). For a player under 18 only a parent or guardian can
+  consent, so the player's own phone is left empty and the guardian is the
+  contact.
 - Deleting an admin account never deletes the content or submissions they
   touched (`ON DELETE SET NULL`). Only rows that cannot exist without their
   parent cascade: sessions, gallery items, match events, matchday squad
@@ -159,6 +166,61 @@ add a new one instead.
   Admin mutations to fixtures, events, squads, competitions or tables must
   call `updateTag(CACHE_TAGS.fixtures)`.
 
+### Player applications
+
+The form at `/join` posts to the `submitApplication` server action
+([`src/features/recruitment/actions.ts`](../src/features/recruitment/actions.ts)).
+It works without JavaScript; with it, the browser runs the same Zod rules
+first ([`schema.ts`](../src/features/recruitment/schema.ts)) so most
+mistakes show without a round trip.
+
+1. **Spam guard.** A filled honeypot gets a normal-looking confirmation and
+   nothing is stored. A form sent in under 1.5 s is asked to send again
+   (it could be a family using autofill, so it is never silently dropped).
+2. **Validation.** Only the 20 known fields are read, with control
+   characters, direction overrides and zero-width spaces removed. The person completing
+   the form says whether they are the player or a parent or guardian; the
+   fields for the other route are discarded. Age is worked out on the Ghana
+   date: a player under 18 must apply through a guardian, and the guardian
+   route is refused for an adult. Phone numbers are stored as digits with an
+   optional leading `+`.
+3. **Rate limits** (fixed windows in `rate_limits`): 6 applications an hour
+   per IP hash, 5 a day per contact phone (keyed on a hash of its last nine
+   digits, so `024…` and `+23324…` count together), 100 an hour across the
+   whole site, and 3 acknowledgement emails a day per inbox (plus tags and
+   Gmail dots ignored). The per-IP limit relies on the proxy setting
+   `X-Real-IP` itself, as Vercel and a standard nginx setup do; behind a
+   proxy that passes the client's own header through, only the site-wide
+   ceiling holds.
+4. **Storage.** The row gets a reference such as `GQ-7K3M-Q9TX`
+   ([`reference.ts`](../src/features/recruitment/reference.ts)); a
+   collision on the unique index is retried up to three times. Status starts
+   at `received`.
+5. **Email.** An acknowledgement goes to the contact address if one was
+   given, and a notification to `CLUB_INBOX_EMAIL` if set. Both carry the
+   reference only, never a name, age or phone. A failed email is logged
+   without the address and never undoes the saved application.
+
+Database errors are logged through `describeDbError()`
+([`src/db/errors.ts`](../src/db/errors.ts)), which keeps the SQLSTATE and
+constraint name only: Drizzle's own error message includes the query
+parameters, which here are the applicant's personal details.
+
+Reviewing applications and changing their status belong to the admin area
+(phase 9). There is no public read path for applications.
+
+**Club decisions to confirm before launch.** The privacy notice on `/join`
+([`src/content/academy.ts`](../src/content/academy.ts)) deliberately states
+no retention period, no named welfare or safeguarding contact and no age
+groups, because the club has not confirmed them. It also says applications
+are not shared outside the club. Confirm each of these, then update the
+notice:
+
+- how long applications are kept, and how deletion requests are handled;
+- who the welfare and safeguarding contact is;
+- the age groups the programme takes;
+- that no one outside the club sees applications.
+
 ### Privacy
 
 - Raw IP addresses are never stored — only a keyed hash used for rate
@@ -167,6 +229,9 @@ add a new one instead.
   HMAC-signed, so no unsubscribe secret is stored.
 - Applicant and enquiry records are visible only inside `/admin` to roles
   with the matching permission.
+- Application emails, to the family and to the club, carry the reference
+  only. For players under 18 the form collects the guardian's contact
+  details, not the child's.
 
 ### Conventions
 

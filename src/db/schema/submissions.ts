@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { id, timestamps, tstz } from "./columns";
-import { applicationStatus, enquiryStatus, playerPosition, subscriberStatus } from "./enums";
+import { applicationStatus, enquiryStatus, footballExperience, playerPosition, subscriberStatus } from "./enums";
 
 /*
  * Everything in this module is private personal data. None of it is ever
@@ -11,7 +11,11 @@ import { applicationStatus, enquiryStatus, playerPosition, subscriberStatus } fr
  * only a keyed hash used for abuse throttling.
  */
 
-/** Trial / academy applications submitted through /join. */
+/**
+ * Player applications submitted through /join. A player under 18 applies
+ * through a parent or guardian, who is then the contact: the player's own
+ * phone and email are only collected when she applies for herself.
+ */
 export const academyApplications = pgTable(
   "academy_applications",
   {
@@ -21,11 +25,14 @@ export const academyApplications = pgTable(
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull(),
     dateOfBirth: date("date_of_birth", { mode: "string" }).notNull(),
-    phone: text("phone").notNull(),
+    /** The player's own phone; null when a parent or guardian is the contact. */
+    phone: text("phone"),
     email: text("email"),
     area: text("area").notNull(),
     preferredPosition: playerPosition("preferred_position"),
+    experienceLevel: footballExperience("experience_level"),
     currentClub: text("current_club"),
+    /** Free-text detail about the player's football so far. */
     experience: text("experience"),
     educationStatus: text("education_status"),
     aboutPlayer: text("about_player"),
@@ -52,7 +59,15 @@ export const academyApplications = pgTable(
     check("academy_applications_consent_by_check", sql`${t.consentGivenBy} IN ('applicant', 'guardian')`),
     check(
       "academy_applications_guardian_check",
-      sql`${t.consentGivenBy} <> 'guardian' OR (${t.guardianName} IS NOT NULL AND ${t.guardianPhone} IS NOT NULL)`,
+      sql`${t.consentGivenBy} <> 'guardian' OR (${t.guardianName} IS NOT NULL AND ${t.guardianRelationship} IS NOT NULL AND ${t.guardianPhone} IS NOT NULL)`,
+    ),
+    // Someone must be reachable: the player herself, or her parent or guardian.
+    check("academy_applications_contact_check", sql`${t.consentGivenBy} = 'guardian' OR ${t.phone} IS NOT NULL`),
+    // A player under 18 on the day she applies cannot consent alone. Ghana
+    // keeps GMT all year, so the UTC calendar date is the club's date.
+    check(
+      "academy_applications_minor_consent_check",
+      sql`${t.consentGivenBy} = 'guardian' OR ${t.dateOfBirth} <= ((${t.consentedAt} AT TIME ZONE 'UTC')::date - INTERVAL '18 years')`,
     ),
   ],
 );

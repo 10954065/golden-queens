@@ -5,10 +5,22 @@ import { Reveal } from "@/components/motion/reveal";
 import { TextReveal } from "@/components/motion/text-reveal";
 import { Button } from "@/components/ui/button";
 
+type CtaLink = { label: string; href: string };
+
+type RecruitmentCtaProps = {
+  /** Anchor id for in-page navigation. */
+  id?: string;
+  /** The outlined second button; defaults to the academy page. */
+  secondary?: CtaLink;
+};
+
+const DEFAULT_SECONDARY: CtaLink = { label: "About the academy", href: "/academy" };
+
 /** Closing call to action for prospective players and their families. */
-export function RecruitmentCta() {
+export function RecruitmentCta({ id, secondary = DEFAULT_SECONDARY }: RecruitmentCtaProps) {
   return (
     <section
+      id={id}
       aria-labelledby="recruitment-heading"
       className="surface-dark grain relative isolate overflow-hidden bg-navy-950 py-section text-ivory-50"
     >
@@ -38,7 +50,7 @@ export function RecruitmentCta() {
                 </Link>
               </Button>
               <Button asChild variant="outline-light" size="xl">
-                <Link href="/academy">About the academy</Link>
+                <Link href={secondary.href}>{secondary.label}</Link>
               </Button>
             </div>
             <p className="mt-8 max-w-xl text-sm leading-relaxed text-navy-200">

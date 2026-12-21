@@ -183,6 +183,12 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `TeamCrest`, `MatchStateBadge`, `OutcomeBadge` | `components/fixtures/team-crest.tsx`, `match-badges.tsx` | Club crest, or a consented opponent crest, or initials. Badges show live, postponed, cancelled and "result to follow"; W/D/L letters always carry the full word for screen readers |
 | `MatchHero`, `MatchTimeline`, `MatchdaySquad`, `MatchFacts`, `MatchReportCard` | `components/fixtures/*` | The match page. The scoreboard is visual only, with an `sr-only` heading and score sentence. Timeline and squad name Golden Queens players only through public profiles; empty sections are omitted |
 | `StandingsTable` | `components/fixtures/standings-table.tsx` | A competition table exactly as supplied, with its as-of date and source. The Golden Queens row is highlighted; GF/GA hide below `sm` |
+| `TextField`, `TextAreaField`, `SelectField`, `ChoiceCards`, `CheckboxField` | `components/forms/form-controls.tsx` | Native controls for public forms on light surfaces: visible labels, "(optional)" tags, hints and errors linked by `aria-describedby`, `aria-invalid` on the field (on the `radiogroup` for `ChoiceCards`). Each radio's id is `${groupId}-${value}` |
+| `ErrorSummary` | `components/forms/error-summary.tsx` | The list of problems shown above a form after a failed submit. It takes focus; each link focuses its field and scrolls it to the centre, clear of the sticky header |
+| `ApplicationForm` | `features/recruitment/components/application-form.tsx` | The `/join` form. One page, no steps: CSS `:has()` on the "who is completing" radios shows the player or the guardian contact block, so it works without JavaScript. On success it is replaced by `ApplicationReceived` (reference, copy button, next steps) |
+| `ProgrammeAreas`, `DevelopmentPace`, `WelfareCommitments` | `components/academy/*` | The `/academy` sections, from `src/content/academy.ts`. Anchors: `#programme`, `#welfare` (the consent checkbox links here) |
+| `ApplicationSteps`, `ApplicantPrivacyNotice` | `components/academy/*` | The `/join` sections. Anchors: `#how-it-works`, `#privacy-notice` (the data consent checkbox links here) |
+| `Pathway`, `RecruitmentCta` | `components/home/*` | Shared by the home, club and academy pages. Optional `id` for an anchor and `action` / `secondary` link, so a page never links to itself |
 
 Page metadata comes from `pageMetadata({ title, description, path })` in
 [`src/lib/seo.ts`](../src/lib/seo.ts), which sets the canonical URL, Open
@@ -200,8 +206,15 @@ Free-text profile fields are rendered with `toParagraphs()` (blank lines
 start a new paragraph) and placeholders use `initials()`, both in
 [`src/lib/text.ts`](../src/lib/text.ts).
 
-Form controls, dialogs, menus and tables are shadcn/ui (radix-nova)
-primitives themed through the semantic tokens above.
+Dialogs, menus and tables are shadcn/ui (radix-nova) primitives themed
+through the semantic tokens above. Public forms use the native controls in
+`components/forms/form-controls.tsx` so they submit without JavaScript;
+the admin area may use the shadcn form primitives.
+
+Academy and application copy lives in
+[`src/content/academy.ts`](../src/content/academy.ts). It states no age
+group, schedule, fee, coaching qualification or facility the club has not
+confirmed.
 
 ---
 
