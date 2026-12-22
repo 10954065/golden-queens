@@ -195,7 +195,8 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `NewsGrid`, `NewsEmpty`, `NewsUnavailable` | `components/news/news-grid.tsx` | The three-column story grid, the "nothing published yet" panel (links to `#newsletter`) and the temporary notice when the database cannot be read |
 | `ArticleHero`, `ArticleBody`, `ShareLinks` | `components/news/*` | The article page. The body is Markdown rendered by react-markdown: raw HTML is dropped, inline images are not rendered (photos come only from the media library, where consent is recorded) and a YouTube or Vimeo link alone on a line becomes a `VideoPlayer`. Sharing uses plain links (no third-party scripts), copy link, and the native share sheet where the browser has one |
 | `VideoPlayer` | `components/media/video-player.tsx` | Click-to-load video: a poster and a link to the video's own page until pressed, then the player from youtube-nocookie.com or Vimeo with `dnt=1`. The Phase 10 CSP must allow `frame-src https://www.youtube-nocookie.com https://player.vimeo.com` and `img-src https://i.ytimg.com` |
-| `PhotoGallery`, `Lightbox` | `components/media/*` | CSS-columns masonry, lazy-loaded. Every tile is a link to the full image; with JavaScript it opens the full-screen viewer (Radix dialog: arrow keys, Home / End, swipe, an announced counter, caption and credit) |
+| `PhotoGallery`, `Lightbox` | `components/media/*` | CSS-columns masonry (gallery pages) or an even 4:5 `grid` cropped at each photo's focal point, lazy-loaded. Every tile is a link to the full image; with JavaScript it opens the full-screen viewer (Radix dialog: arrow keys, Home / End, swipe, an announced counter, caption and credit). With `pageSize`, a "Show N more" button adds a page and moves focus to the first photo added; use it with `grid`, where added rows never reflow |
+| `ClubPhotoLibrary` | `components/media/club-photo-library.tsx` | The "Club photography" section on `/media`: every photo in the manifest, with theme pills (Training, Games, Conditioning, Together, Portraits, from `features/media/club-library.ts`) and pages of 12. It is static, so it shows even when the database cannot, and leads the page until galleries are published. No captions: the alt text describes the action only |
 | `GalleryCard`, `GalleryBrowser` | `components/media/*` | Gallery cards (cover, category, date, photo and video counts) and the `/media` grid. Category pills appear when galleries span more than one category; URL state `?category=` |
 | `MediaConsentNote` | `components/media/media-consent-note.tsx` | "Published with permission" panel on every media page, linking to `/contact` for removal requests |
 
@@ -237,7 +238,9 @@ The design system includes rules about *what* may be shown:
 - Demonstration records (`is_demo = true`) are always visibly labelled with
   `DemoBadge`.
 - Stock or training photography is never captioned as identifying a named
-  Golden Queens player.
+  Golden Queens player. The club photo library on `/media` carries no
+  captions, names or dates; it shows the manifest's action-only alt text in
+  the viewer and nothing else.
 - The planned 4-3-3 model and the club's vision are presented as
   ambitions, not achievements. Each ambition card carries an "Ambition"
   label, and the 4-3-3 carries a "Planned playing model" pill.

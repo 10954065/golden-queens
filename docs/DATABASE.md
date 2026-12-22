@@ -200,6 +200,12 @@ add a new one instead.
   either case with `usage_consent_confirmed`. Anything else in a gallery is
   left out as if it were not there. Galleries are ordered by `event_date`
   (newest first, undated last), then publication.
+- The "Club photography" section on `/media` does not come from the
+  database. It shows the club's own processed photos from
+  `src/content/photos.json` (see `npm run assets`), so it is not seeded and
+  an editor cannot delete it from the admin. To remove a photo, take it out
+  of `scripts/process-assets.mjs`, re-run the pipeline, and delete its file
+  from `public/images/club/` (the pipeline does not delete old output).
 - `NewsArticle` structured data names only the publisher, the byline, the
   dates and the cover; it is never emitted for demonstration articles.
 - News reads are tagged `articles`, `media` and `fixtures`; media reads
