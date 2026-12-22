@@ -15,6 +15,7 @@ import {
   galleries,
   galleryItems,
   mediaAssets,
+  newsCategories,
   newsletterSubscribers,
   players,
   rateLimits,
@@ -340,6 +341,46 @@ describe("articles", () => {
       testDb.db.insert(articles).values({ slug: "no-date", title: "No date", status: "published" }),
       "articles_published_at_check",
     );
+  });
+
+  it("only accepts URL-safe slugs", async () => {
+    for (const slug of ["Upper-Case", "two words", "trailing-", "double--hyphen"]) {
+      await expectViolation(testDb.db.insert(articles).values({ slug, title: "Bad slug" }), "articles_slug_check");
+    }
+  });
+
+  it("reserves slugs that would shadow fixed /news routes", async () => {
+    for (const slug of ["page", "category"]) {
+      await expectViolation(testDb.db.insert(articles).values({ slug, title: "Reserved" }), "articles_slug_check");
+    }
+  });
+});
+
+describe("news categories", () => {
+  it("only accepts URL-safe slugs", async () => {
+    await expectViolation(
+      testDb.db.insert(newsCategories).values({ slug: "Club News", name: "Club News" }),
+      "news_categories_slug_check",
+    );
+  });
+});
+
+describe("galleries", () => {
+  it("only accepts URL-safe slugs", async () => {
+    await expectViolation(
+      testDb.db.insert(galleries).values({ slug: "Match Day!", title: "Bad slug" }),
+      "galleries_slug_check",
+    );
+  });
+
+  it("leaves the category unset until an editor chooses one", async () => {
+    const [gallery] = await testDb.db.insert(galleries).values({ slug: "no-category", title: "No category" }).returning();
+    expect(gallery?.category).toBeNull();
+    const [training] = await testDb.db
+      .insert(galleries)
+      .values({ slug: "training-session", title: "Training", category: "training" })
+      .returning();
+    expect(training?.category).toBe("training");
   });
 });
 

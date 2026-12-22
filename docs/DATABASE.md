@@ -105,6 +105,19 @@ add a new one instead.
   is either empty (year-only milestone) or 1–12. The About page timeline
   lists only published milestones whose `published_at` has passed, capped at
   100 rows.
+- Article, news category and gallery slugs are URL-safe (migration
+  `0007`). Article slugs may not be `page` or `category`, which would shadow
+  `/news/page/<n>` and `/news/category/<slug>`. Migration `0007` repairs any
+  existing slug that breaks these rules (`article-<id>`, `category-<id>`,
+  `gallery-<id>`) before adding the checks. It also rewords three seeded
+  category descriptions that implied unconfirmed activity, only where the
+  text is still the original seed. The seed never overwrites a category, so
+  wording changes to `src/content/news-categories.ts` need a migration like
+  this one.
+- A gallery may have a `category` (`gallery_category`: matches, training,
+  team, events, community, highlights); the labels live in
+  `src/content/gallery-categories.ts`, and a test keeps them in step with
+  the enum.
 - Every content table has `is_demo`; demonstration records are always
   labelled on the public site, and demo player profiles are `noindex`.
 
@@ -165,6 +178,33 @@ add a new one instead.
 - Match reads are tagged `fixtures`, `players`, `media` and `articles`.
   Admin mutations to fixtures, events, squads, competitions or tables must
   call `updateTag(CACHE_TAGS.fixtures)`.
+
+### Public news and media queries
+
+- `/news` and its category and page listings show articles that are
+  `published` with a `published_at` that has passed, newest first, twelve
+  to a page. Featured stories are the live articles with `is_featured`. A
+  category is listed only while it has a live article. Reads refresh at
+  most every minute, so a scheduled article goes live on time.
+- Reading time is `reading_minutes` when the editor sets it, otherwise
+  counted in SQL from the body (200 words a minute, at least one), so the
+  Markdown never has to leave the database for a listing.
+- A byline is `byline_name` exactly as typed; the author's account name in
+  `users` is never shown. Without a byline the club is the author.
+- An article links to its match only when a published fixture names it as
+  its `report_article_id`. Related stories prefer the same category, then
+  the newest.
+- `/media` lists published galleries whose `published_at` has passed and
+  that hold at least one item that may be shown: an image with a stored URL,
+  or a YouTube or Vimeo video whose id matches the provider's pattern, in
+  either case with `usage_consent_confirmed`. Anything else in a gallery is
+  left out as if it were not there. Galleries are ordered by `event_date`
+  (newest first, undated last), then publication.
+- `NewsArticle` structured data names only the publisher, the byline, the
+  dates and the cover; it is never emitted for demonstration articles.
+- News reads are tagged `articles`, `media` and `fixtures`; media reads
+  `galleries` and `media`. Admin mutations to articles, categories,
+  galleries or asset consent must call `updateTag` for those tags.
 
 ### Player applications
 

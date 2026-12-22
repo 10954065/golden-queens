@@ -1,6 +1,9 @@
 /**
  * The six news categories named in the club brief. Seeded into the database
- * (npm run db:seed) and editable from Admin → News afterwards.
+ * (npm run db:seed) and editable from Admin → News afterwards. Descriptions
+ * appear on the category pages, so they describe what a category covers and
+ * never claim activity the club has not confirmed. The seed never overwrites
+ * an existing row: change wording in a migration (see 0007).
  */
 export const NEWS_CATEGORIES = [
   {
@@ -16,7 +19,7 @@ export const NEWS_CATEGORIES = [
   {
     slug: "announcements",
     name: "Announcements",
-    description: "Official notices, trials and key dates.",
+    description: "Official notices and key dates.",
   },
   {
     slug: "player-development",
@@ -26,12 +29,12 @@ export const NEWS_CATEGORIES = [
   {
     slug: "community",
     name: "Community",
-    description: "The club's work with families, schools and the local community.",
+    description: "Golden Queens with players' families, partners and the wider community.",
   },
   {
     slug: "partnerships",
     name: "Partnerships",
-    description: "News about organisations supporting the club.",
+    description: "News about partnerships with the club.",
   },
 ] as const;
 

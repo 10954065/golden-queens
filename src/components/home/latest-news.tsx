@@ -1,78 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { cn } from "cn";
-import { CrownMark } from "@/components/brand/crown-mark";
-import { DemoBadge } from "@/components/feedback/demo-badge";
 import { Reveal } from "@/components/motion/reveal";
+import { CompactStory, LeadStory } from "@/components/news/article-cards";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { NEWS_CATEGORIES } from "@/content/news-categories";
 import { getLatestArticles } from "@/features/news/queries";
-import type { ArticleCard } from "@/features/news/repository";
-import { formatLongDate, toIsoString } from "@/lib/format";
-
-function ArticleMeta({ article }: { article: ArticleCard }) {
-  return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[0.7rem] font-semibold tracking-[0.14em] text-stone-500 uppercase">
-      {article.category ? <span className="text-crimson-600">{article.category.name}</span> : null}
-      <time dateTime={toIsoString(article.publishedAt)}>{formatLongDate(article.publishedAt)}</time>
-      {article.readingMinutes ? <span>{article.readingMinutes} min read</span> : null}
-    </p>
-  );
-}
-
-function Cover({ article, sizes, className }: { article: ArticleCard; sizes: string; className?: string }) {
-  return (
-    <div className={cn("relative overflow-hidden rounded-[4px] bg-navy-950", className)}>
-      {article.cover ? (
-        <Image
-          src={article.cover.url}
-          alt={article.cover.alt}
-          fill
-          sizes={sizes}
-          placeholder={article.cover.blurDataUrl ? "blur" : "empty"}
-          blurDataURL={article.cover.blurDataUrl ?? undefined}
-          className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105"
-        />
-      ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-navy-800 to-navy-950">
-          <CrownMark className="w-16 text-gold-400/30" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function LeadStory({ article }: { article: ArticleCard }) {
-  return (
-    <Link href={`/news/${article.slug}`} className="group block">
-      <Cover article={article} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[16/10]" />
-      <div className="mt-6">
-        {article.isDemo ? <DemoBadge className="mb-3" /> : null}
-        <ArticleMeta article={article} />
-        <h3 className="mt-3 font-display text-display-sm font-extrabold text-navy-950 uppercase group-hover:text-navy-700">
-          {article.title}
-        </h3>
-        {article.excerpt ? <p className="mt-4 max-w-2xl leading-relaxed text-stone-600">{article.excerpt}</p> : null}
-      </div>
-    </Link>
-  );
-}
-
-function CompactStory({ article }: { article: ArticleCard }) {
-  return (
-    <Link href={`/news/${article.slug}`} className="group grid grid-cols-[7.5rem_1fr] gap-5 sm:grid-cols-[10rem_1fr]">
-      <Cover article={article} sizes="10rem" className="aspect-[4/3]" />
-      <div>
-        {article.isDemo ? <DemoBadge className="mb-2" /> : null}
-        <ArticleMeta article={article} />
-        <h3 className="mt-2 font-display text-lg leading-snug font-bold text-navy-950 group-hover:text-navy-700">
-          {article.title}
-        </h3>
-      </div>
-    </Link>
-  );
-}
 
 function NewsComingSoon() {
   return (

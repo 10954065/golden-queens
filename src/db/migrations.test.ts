@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, describe, expect, it } from "vitest";
+import { NEWS_CATEGORIES } from "@/content/news-categories";
 import { SLUG_PATTERN } from "@/lib/slug";
 
 /*
@@ -105,5 +106,59 @@ describe("0006_application_guardian_rules", () => {
         VALUES ('GQ-NEW-0001', 'Young', 'Player', '2012-05-01', '+233000000011', 'Accra', 'applicant', true, true, now());
       `),
     ).rejects.toThrow(/academy_applications_minor_consent_check/);
+  });
+});
+
+// Continues on the database migrated to 0006 by the tests above.
+describe("0007_news_media", () => {
+  it("repairs unsafe or reserved slugs, keeps valid ones, then enforces the pattern", async () => {
+    await client.exec(`
+      INSERT INTO news_categories (slug, name) VALUES ('club-news', 'Club News'), ('Match Reports', 'Match Reports');
+      INSERT INTO news_categories (slug, name, description) VALUES
+        ('announcements', 'Announcements', 'Official notices, trials and key dates.'),
+        ('community', 'Community', 'The club''s work with families, schools and the local community.'),
+        ('partnerships', 'Partnerships', 'Written by an editor.');
+      INSERT INTO articles (slug, title) VALUES ('season-opener', 'Valid'), ('Big News!', 'Unsafe'), ('page', 'Reserved');
+      INSERT INTO galleries (slug, title) VALUES ('training-day', 'Valid'), ('Open Day 2026', 'Unsafe');
+    `);
+
+    await client.exec(migrationSql("0007_news_media"));
+
+    const pattern = new RegExp(SLUG_PATTERN);
+    for (const table of ["news_categories", "articles", "galleries"]) {
+      const { rows } = await client.query<{ slug: string }>(`SELECT slug FROM ${table}`);
+      for (const row of rows) expect(row.slug).toMatch(pattern);
+      expect(new Set(rows.map((row) => row.slug)).size).toBe(rows.length);
+    }
+    const { rows: kept } = await client.query<{ slug: string }>(
+      "SELECT slug FROM articles WHERE title = 'Valid' UNION ALL SELECT slug FROM galleries WHERE title = 'Valid' UNION ALL SELECT slug FROM news_categories WHERE name = 'Club News'",
+    );
+    expect(kept.map((row) => row.slug).sort()).toEqual(["club-news", "season-opener", "training-day"]);
+    const { rows: reserved } = await client.query<{ slug: string }>("SELECT slug FROM articles WHERE title = 'Reserved'");
+    expect(reserved[0]?.slug).toMatch(/^article-[0-9a-f]{32}$/);
+
+    await expect(client.exec("INSERT INTO articles (slug, title) VALUES ('category', 'Reserved')")).rejects.toThrow(
+      /articles_slug_check/,
+    );
+    const { rows: categories } = await client.query<{ category: string | null }>("SELECT category FROM galleries");
+    expect(categories.every((row) => row.category === null)).toBe(true);
+  });
+
+  it("rewords the seeded category descriptions but keeps one an editor has changed", async () => {
+    const { rows } = await client.query<{ slug: string; description: string }>(
+      "SELECT slug, description FROM news_categories WHERE slug IN ('announcements', 'community', 'partnerships') ORDER BY slug",
+    );
+    expect(rows).toEqual([
+      { slug: "announcements", description: "Official notices and key dates." },
+      { slug: "community", description: "Golden Queens with players' families, partners and the wider community." },
+      { slug: "partnerships", description: "Written by an editor." },
+    ]);
+  });
+
+  it("leaves the seed wording and the migration in step", () => {
+    const sql = migrationSql("0007_news_media");
+    for (const category of NEWS_CATEGORIES) {
+      if (sql.includes(`"slug" = '${category.slug}'`)) expect(sql).toContain(`'${category.description.replaceAll("'", "''")}'`);
+    }
   });
 });

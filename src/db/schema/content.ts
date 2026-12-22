@@ -1,9 +1,16 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, index, integer, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { SLUG_PATTERN } from "../../lib/slug";
 import { users } from "./auth";
 import { id, isDemo, timestamps, tstz } from "./columns";
 import { contentStatus } from "./enums";
 import { mediaAssets } from "./media";
+
+/** Article slugs that would shadow a fixed route under /news. */
+export const RESERVED_ARTICLE_SLUGS = ["page", "category"] as const;
+
+/** The slug pattern inlined as a literal: DDL cannot take bound parameters. */
+const slugPattern = sql.raw(`'${SLUG_PATTERN}'`);
 
 /** Club News, Match Reports, Announcements, Player Development, Community, Partnerships. */
 export const newsCategories = pgTable(
@@ -16,7 +23,10 @@ export const newsCategories = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
     ...timestamps,
   },
-  (t) => [uniqueIndex("news_categories_slug_key").on(t.slug)],
+  (t) => [
+    uniqueIndex("news_categories_slug_key").on(t.slug),
+    check("news_categories_slug_check", sql`${t.slug} ~ ${slugPattern}`),
+  ],
 );
 
 /** News articles. `body` is Markdown, rendered through a sanitising renderer. */
@@ -43,6 +53,10 @@ export const articles = pgTable(
   },
   (t) => [
     uniqueIndex("articles_slug_key").on(t.slug),
+    check(
+      "articles_slug_check",
+      sql`${t.slug} ~ ${slugPattern} AND ${t.slug} NOT IN (${sql.raw(RESERVED_ARTICLE_SLUGS.map((slug) => `'${slug}'`).join(", "))})`,
+    ),
     index("articles_listing_idx").on(t.status, t.publishedAt),
     index("articles_category_idx").on(t.categoryId, t.status, t.publishedAt),
     index("articles_cover_idx").on(t.coverId),

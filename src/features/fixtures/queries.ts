@@ -1,6 +1,7 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheTag } from "next/cache";
 import { runPublicQuery } from "@/db/public-query";
+import { cacheForClock, cacheForContent } from "@/lib/cache-life";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { findFixtureDetail, type FixtureDetail } from "./match-detail";
 import {
@@ -18,27 +19,6 @@ import { listCompetitionTables, type CompetitionTable } from "./standings";
  * `fixtures` tag: admin edits to competitions, standings, fixtures, match
  * events or squads must call updateTag(CACHE_TAGS.fixtures).
  */
-
-/**
- * For reads whose answer moves with the clock (which match is next, which
- * have gone past): still prerendered, refreshed at most every minute. A
- * failed read is kept only briefly so an outage is not served for long.
- */
-function cacheForClock(ok: boolean) {
-  if (ok) {
-    cacheLife("minutes");
-  } else {
-    cacheLife("seconds");
-  }
-}
-
-function cacheForContent(ok: boolean) {
-  if (ok) {
-    cacheLife("hours");
-  } else {
-    cacheLife("seconds");
-  }
-}
 
 export interface MatchCentreData {
   next: FixtureSummary | null;

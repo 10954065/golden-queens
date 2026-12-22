@@ -41,6 +41,16 @@ export const matchdayRole = pgEnum("matchday_role", ["starter", "substitute"]);
 
 export const mediaKind = pgEnum("media_kind", ["image", "video"]);
 
+/** What a media gallery covers. Labels and descriptions live in src/content/gallery-categories.ts. */
+export const galleryCategory = pgEnum("gallery_category", [
+  "matches",
+  "training",
+  "team",
+  "events",
+  "community",
+  "highlights",
+]);
+
 /** How much football an applicant has played, as chosen on the application form. */
 export const footballExperience = pgEnum("football_experience", ["new_to_football", "informal", "school_team", "club"]);
 

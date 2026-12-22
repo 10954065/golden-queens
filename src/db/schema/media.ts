@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { SLUG_PATTERN } from "../../lib/slug";
 import { users } from "./auth";
 import { id, isDemo, timestamps, tstz } from "./columns";
-import { contentStatus, mediaKind } from "./enums";
+import { contentStatus, galleryCategory, mediaKind } from "./enums";
 
 /**
  * Uploaded images and embedded videos. Images live in a storage driver
@@ -51,6 +52,10 @@ export const mediaAssets = pgTable(
   ],
 );
 
+/**
+ * A published collection of photographs and videos (/media/<slug>). Only
+ * items whose asset has usage consent confirmed are ever shown publicly.
+ */
 export const galleries = pgTable(
   "galleries",
   {
@@ -58,6 +63,7 @@ export const galleries = pgTable(
     slug: text("slug").notNull(),
     title: text("title").notNull(),
     description: text("description"),
+    category: galleryCategory("category"),
     eventDate: date("event_date", { mode: "string" }),
     coverId: uuid("cover_id").references(() => mediaAssets.id, { onDelete: "set null" }),
     status: contentStatus("status").notNull().default("draft"),
@@ -67,6 +73,8 @@ export const galleries = pgTable(
   },
   (t) => [
     uniqueIndex("galleries_slug_key").on(t.slug),
+    // Inlined as a literal: DDL cannot take bound parameters.
+    check("galleries_slug_check", sql`${t.slug} ~ ${sql.raw(`'${SLUG_PATTERN}'`)}`),
     index("galleries_status_idx").on(t.status, t.publishedAt),
     index("galleries_cover_idx").on(t.coverId),
     check("galleries_published_at_check", sql`${t.status} <> 'published' OR ${t.publishedAt} IS NOT NULL`),

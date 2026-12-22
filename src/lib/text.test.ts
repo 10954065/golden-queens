@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isValidSlug } from "./slug";
-import { initials, toParagraphs } from "./text";
+import { headlineLines, initials, toParagraphs } from "./text";
 
 describe("toParagraphs", () => {
   it("splits on blank lines and folds single line breaks", () => {
@@ -31,5 +31,21 @@ describe("isValidSlug", () => {
     for (const slug of ["", "Abena", "abena_mensah", "-abena", "abena--mensah", "__no-players__", "a".repeat(121)]) {
       expect(isValidSlug(slug)).toBe(false);
     }
+  });
+});
+
+describe("headlineLines", () => {
+  it("puts the last word on its own line, closed with a full stop", () => {
+    expect(headlineLines("Match Reports")).toEqual(["Match", "Reports."]);
+    expect(headlineLines("Player Development News")).toEqual(["Player Development", "News."]);
+  });
+
+  it("keeps a single word on one line", () => {
+    expect(headlineLines("Community")).toEqual(["Community."]);
+  });
+
+  it("does not add a second full stop to a title that already ends a sentence", () => {
+    expect(headlineLines("  Matchday   at Tuba! ")).toEqual(["Matchday at", "Tuba!"]);
+    expect(headlineLines("Training week.")).toEqual(["Training", "week."]);
   });
 });

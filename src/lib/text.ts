@@ -19,3 +19,14 @@ export function initials(name: string): string {
   const last = words.length > 1 ? (words.at(-1)?.[0] ?? "") : "";
   return `${first}${last}`.toLocaleUpperCase("en-GB");
 }
+
+/**
+ * Hero headline lines for a name or title: the last word on its own line,
+ * closed with a full stop unless it already ends a sentence.
+ */
+export function headlineLines(name: string): string[] {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const lastWord = words.at(-1) ?? "";
+  const last = /[.!?]$/.test(lastWord) ? lastWord : `${lastWord}.`;
+  return words.length > 1 ? [words.slice(0, -1).join(" "), last] : [last];
+}

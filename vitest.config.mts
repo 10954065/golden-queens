@@ -32,9 +32,20 @@ export default defineConfig({
         "src/features/fixtures/{match-detail,standings,presentation,fixture-filters,structured-data}.ts",
         // Applications: the reference families quote, and emails that must carry no personal data.
         "src/features/recruitment/{reference,emails}.ts",
+        // News and media: what goes live, video embeds, safe Markdown, paging, sharing and structured data.
+        "src/features/news/{article-detail,presentation,markdown,structured-data}.ts",
+        "src/features/media/{video,presentation,gallery-filters}.ts",
+        "src/content/gallery-categories.ts",
       ],
-      // fonts/utils are framework wiring; motion holds animation timing constants only.
-      exclude: ["src/**/*.test.ts", "src/test/**", "src/lib/fonts.ts", "src/lib/utils.ts", "src/lib/motion.ts"],
+      // fonts/utils/cache-life are framework wiring; motion holds animation timing constants only.
+      exclude: [
+        "src/**/*.test.ts",
+        "src/test/**",
+        "src/lib/fonts.ts",
+        "src/lib/utils.ts",
+        "src/lib/motion.ts",
+        "src/lib/cache-life.ts",
+      ],
       thresholds: { lines: 80, functions: 80, statements: 80, branches: 75 },
     },
   },

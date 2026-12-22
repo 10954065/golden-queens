@@ -189,6 +189,15 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `ProgrammeAreas`, `DevelopmentPace`, `WelfareCommitments` | `components/academy/*` | The `/academy` sections, from `src/content/academy.ts`. Anchors: `#programme`, `#welfare` (the consent checkbox links here) |
 | `ApplicationSteps`, `ApplicantPrivacyNotice` | `components/academy/*` | The `/join` sections. Anchors: `#how-it-works`, `#privacy-notice` (the data consent checkbox links here) |
 | `Pathway`, `RecruitmentCta` | `components/home/*` | Shared by the home, club and academy pages. Optional `id` for an anchor and `action` / `secondary` link, so a page never links to itself |
+| `LeadStory`, `CompactStory`, `ArticleTile` | `components/news/article-cards.tsx` | Story cards shared by the homepage and `/news`, with `ArticleMeta` (category, date, reading time) and `ArticleCover` (a consented cover, or the crown on navy). Headings default to `h3`; pass `as` to change the level |
+| `CategoryNav`, `NewsCategoryNav` | `components/news/category-nav.tsx` | "All news" plus every category with a live article, `aria-current` on the open one. Scrolls sideways on small screens |
+| `Pagination` | `components/news/pagination.tsx` | Newer / Older links with numbered pages and gaps, `rel="prev"` and `rel="next"`. Page 1 is always the plain address (`/news`, `/news/category/<slug>`); `/page/1` redirects there and a page past the end is a 404 |
+| `NewsGrid`, `NewsEmpty`, `NewsUnavailable` | `components/news/news-grid.tsx` | The three-column story grid, the "nothing published yet" panel (links to `#newsletter`) and the temporary notice when the database cannot be read |
+| `ArticleHero`, `ArticleBody`, `ShareLinks` | `components/news/*` | The article page. The body is Markdown rendered by react-markdown: raw HTML is dropped, inline images are not rendered (photos come only from the media library, where consent is recorded) and a YouTube or Vimeo link alone on a line becomes a `VideoPlayer`. Sharing uses plain links (no third-party scripts), copy link, and the native share sheet where the browser has one |
+| `VideoPlayer` | `components/media/video-player.tsx` | Click-to-load video: a poster and a link to the video's own page until pressed, then the player from youtube-nocookie.com or Vimeo with `dnt=1`. The Phase 10 CSP must allow `frame-src https://www.youtube-nocookie.com https://player.vimeo.com` and `img-src https://i.ytimg.com` |
+| `PhotoGallery`, `Lightbox` | `components/media/*` | CSS-columns masonry, lazy-loaded. Every tile is a link to the full image; with JavaScript it opens the full-screen viewer (Radix dialog: arrow keys, Home / End, swipe, an announced counter, caption and credit) |
+| `GalleryCard`, `GalleryBrowser` | `components/media/*` | Gallery cards (cover, category, date, photo and video counts) and the `/media` grid. Category pills appear when galleries span more than one category; URL state `?category=` |
+| `MediaConsentNote` | `components/media/media-consent-note.tsx` | "Published with permission" panel on every media page, linking to `/contact` for removal requests |
 
 Page metadata comes from `pageMetadata({ title, description, path })` in
 [`src/lib/seo.ts`](../src/lib/seo.ts), which sets the canonical URL, Open
@@ -203,7 +212,8 @@ Slugs from the URL are checked with `isValidSlug()`
 ([`src/lib/slug.ts`](../src/lib/slug.ts)) before any database lookup; the
 same pattern backs the `players` and `staff` slug CHECK constraints.
 Free-text profile fields are rendered with `toParagraphs()` (blank lines
-start a new paragraph) and placeholders use `initials()`, both in
+start a new paragraph), placeholders use `initials()` and hero titles built
+from a name (a news category, a gallery) use `headlineLines()`, all in
 [`src/lib/text.ts`](../src/lib/text.ts).
 
 Dialogs, menus and tables are shadcn/ui (radix-nova) primitives themed
@@ -241,6 +251,13 @@ The design system includes rules about *what* may be shown:
   `noindex` (`withDemoRobots()` in `src/lib/seo.ts`).
 - Staff roles and qualifications are shown exactly as the club enters them
   and are never inferred or embellished.
+- Articles and galleries appear only once published and their publication
+  time has passed. Covers, photos and videos appear only when the asset's
+  `usage_consent_confirmed` is set. A byline is shown only as the editor
+  typed it, otherwise "Golden Queens SC"; an admin's account name is never
+  used. `NewsArticle` structured data is left out for demonstration
+  articles, and pages that show demonstration articles or galleries are
+  `noindex`.
 
 ---
 
