@@ -120,6 +120,19 @@ add a new one instead.
   the enum.
 - Every content table has `is_demo`; demonstration records are always
   labelled on the public site, and demo player profiles are `noindex`.
+- Contact and partnership choices are Postgres enums (migration `0008`):
+  `contact_topic` (general, joining, partnership, media, press, other),
+  `partner_type` (business, organisation, education, healthcare,
+  individual, football) and `partnership_interest[]` (club_sponsorship,
+  player_development, education, health_welfare, kit_equipment, community,
+  football, undecided). The labels live in
+  [`src/features/enquiries/options.ts`](../src/features/enquiries/options.ts),
+  and a test keeps them in step with the enums. A partnership enquiry must
+  name its organisation unless it comes from an individual
+  (`partnership_enquiries_organisation_check`). Before changing the column
+  types, migration `0008` maps any unknown topic to `other`, drops unknown
+  or repeated interests, and marks existing enquiries as from an
+  `organisation`.
 
 ### Public squad and staff queries
 
@@ -267,6 +280,70 @@ notice:
 - the age groups the programme takes;
 - that no one outside the club sees applications.
 
+### Contact messages and partnership enquiries
+
+The contact form at `/contact` and the partnership enquiry form at
+`/partnerships#enquire` post to `submitContactMessage` and
+`submitPartnershipEnquiry`
+([`src/features/enquiries/actions.ts`](../src/features/enquiries/actions.ts)).
+They follow the same steps as player applications, through one shared flow
+([`handlers.ts`](../src/features/enquiries/handlers.ts)):
+
+1. **Spam guard.** The same honeypot and timing check as `/join`.
+2. **Validation** ([`schema.ts`](../src/features/enquiries/schema.ts)).
+   Only the known fields are read and cleaned. A contact message needs a
+   name, an email address, a topic, a subject and a message (phone is
+   optional). A partnership enquiry needs the kind of partner, a contact
+   name, an email address, at least one way of working together and a
+   message; the organisation is required unless the enquiry is from an
+   individual, whose organisation and role are discarded.
+3. **Rate limits.** Contact: 5 an hour per IP hash, 5 a day per email
+   address, 100 an hour site-wide. Partnerships: 5 an hour per IP hash, 3 a
+   day per email address, 50 an hour site-wide. The email key is a hash of
+   the address with plus tags and Gmail dots ignored. Acknowledgement emails
+   from both forms share one limit of 3 a day per inbox.
+4. **Storage.** References look like `GQC-7K3M-Q9TX` (contact) and
+   `GQP-7K3M-Q9TX` (partnership)
+   ([`reference.ts`](../src/features/enquiries/reference.ts)), retried up to
+   three times on a collision. Status starts at `new` (then `in_progress`,
+   `responded`, `closed`).
+5. **Email.** An acknowledgement to the sender and a notification to
+   `CLUB_INBOX_EMAIL` if set. Neither repeats anything the sender typed: the
+   club's notification names the topic, or the kind of partner and the
+   chosen interests, with the reference. A failed email never undoes the
+   saved message.
+
+There is no public read path for either table; reading and answering them
+belong to the admin area (phase 9).
+
+### Site settings
+
+`site_settings` holds the club details that are not confirmed yet, so the
+club can add them in Admin, Settings without a code change. Public pages
+read three keys through `getPublicSettings()`
+([`src/lib/settings/queries.ts`](../src/lib/settings/queries.ts)), cached
+under the `site-settings` tag; an admin edit must call
+`updateTag("site-settings")`.
+
+| Key | Value (JSON) | Shown on |
+| --- | --- | --- |
+| `contact` | `{ "email": "…", "phone": "024 000 0000", "whatsapp": "…" }`, each optional | `/contact` and the footer |
+| `social` | `[{ "platform": "instagram", "url": "https://www.instagram.com/…" }]` | `/contact` and the footer |
+| `location` | `{ "verified": true, "latitude": 5.6, "longitude": -0.2, "directions": "…" }` | The map on `/contact` |
+
+Every value is checked again when read
+([`schema.ts`](../src/lib/settings/schema.ts)). Phone numbers need 9 to 15
+digits. A social link must be `https`, on that platform's own domain, and
+appear once per platform (platforms: instagram, facebook, x, tiktok,
+youtube, linkedin, whatsapp). A location must say `"verified": true`, fall
+inside Ghana and keep directions under 400 characters. An invalid value is
+left out and logged by key, never shown, and the page shows its clearly
+marked "To be confirmed" placeholder instead.
+
+The map loads nothing until the visitor asks for it, then frames
+`https://www.openstreetmap.org/export/embed.html`. The Content Security
+Policy planned for phase 10 must allow that origin in `frame-src`.
+
 ### Privacy
 
 - Raw IP addresses are never stored — only a keyed hash used for rate
@@ -276,7 +353,7 @@ notice:
 - Applicant and enquiry records are visible only inside `/admin` to roles
   with the matching permission.
 - Application emails, to the family and to the club, carry the reference
-  only. For players under 18 the form collects the guardian's contact
+  only. Contact and partnership emails never repeat what the sender typed. For players under 18 the form collects the guardian's contact
   details, not the child's.
 
 ### Conventions

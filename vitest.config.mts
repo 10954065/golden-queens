@@ -32,6 +32,8 @@ export default defineConfig({
         "src/features/fixtures/{match-detail,standings,presentation,fixture-filters,structured-data}.ts",
         // Applications: the reference families quote, and emails that must carry no personal data.
         "src/features/recruitment/{reference,emails}.ts",
+        // Contact and partnership enquiries: references, choices kept in step with the enums, and emails without personal data.
+        "src/features/enquiries/{reference,emails,options}.ts",
         // News and media: what goes live, video embeds, safe Markdown, paging, sharing, structured data and the club photo library.
         "src/features/news/{article-detail,presentation,markdown,structured-data}.ts",
         "src/features/media/{video,presentation,gallery-filters,club-library}.ts",

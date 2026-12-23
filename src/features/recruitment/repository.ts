@@ -1,6 +1,6 @@
 import type { Database } from "@/db/client";
-import { isUniqueViolation } from "@/db/errors";
 import { academyApplications, type NewAcademyApplication } from "@/db/schema";
+import { insertWithFreshReference } from "@/lib/forms/submission";
 import { createApplicationReference } from "./reference";
 import type { ApplicationInput } from "./schema";
 
@@ -10,7 +10,6 @@ import type { ApplicationInput } from "./schema";
  */
 
 const REFERENCE_CONSTRAINT = "academy_applications_reference_key";
-const MAX_REFERENCE_ATTEMPTS = 3;
 
 export interface StoredApplication {
   id: string;
@@ -61,18 +60,11 @@ export async function insertApplication(
   options: InsertApplicationOptions,
 ): Promise<StoredApplication> {
   const createReference = options.createReference ?? createApplicationReference;
-
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      const [row] = await db
-        .insert(academyApplications)
-        .values(toRow(input, createReference(), options))
-        .returning({ id: academyApplications.id, reference: academyApplications.reference });
-      if (!row) throw new Error("Storing the application returned no row");
-      return row;
-    } catch (error) {
-      if (attempt < MAX_REFERENCE_ATTEMPTS && isUniqueViolation(error, REFERENCE_CONSTRAINT)) continue;
-      throw error;
-    }
-  }
+  return insertWithFreshReference(createReference, REFERENCE_CONSTRAINT, async (reference) => {
+    const [row] = await db
+      .insert(academyApplications)
+      .values(toRow(input, reference, options))
+      .returning({ id: academyApplications.id, reference: academyApplications.reference });
+    return row;
+  });
 }

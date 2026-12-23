@@ -16,7 +16,7 @@ feature reports that it is not configured — it never pretends to work.
 | `AUTH_SECRET` | Admin sessions, unsubscribe links, IP hashing for rate limits | ≥ 32 random characters | Features needing it refuse to run with a clear error. **Mandatory in production whenever `DATABASE_URL` is set** — startup fails without it |
 | `RESEND_API_KEY` | Sending email (confirmations, notifications) | `re_…` | See [Email](#email) — logged in development, refused in production |
 | `MAIL_FROM` | Sender identity for email | `Name <address@domain>` | Same as a missing `RESEND_API_KEY`: both are needed to send |
-| `CLUB_INBOX_EMAIL` | Notifying the club of new submissions (player applications today) | email address | Submissions are stored and visible in /admin only |
+| `CLUB_INBOX_EMAIL` | Notifying the club of new submissions: player applications, contact messages and partnership enquiries | email address | Submissions are stored and visible in /admin only; nobody is emailed about them |
 | `BLOB_READ_WRITE_TOKEN` | Media uploads in production (Vercel Blob) | token | Uploads go to `public/uploads` (development only) |
 
 Generate a secret with:
@@ -43,7 +43,9 @@ Player applications behave differently: the application is the record, so
 it is saved whether or not email can be sent, and the family always gets
 its reference on screen. The acknowledgement (when an email address was
 given) and the club notification are extras, and both carry the reference
-only. See [Player applications](DATABASE.md#player-applications).
+only. See [Player applications](DATABASE.md#player-applications). Contact
+messages and partnership enquiries work the same way: see
+[Contact messages and partnership enquiries](DATABASE.md#contact-messages-and-partnership-enquiries).
 
 Newsletter sign-up is double opt-in: the confirmation email carries a
 single-use link valid for 48 hours. The welcome email sent after

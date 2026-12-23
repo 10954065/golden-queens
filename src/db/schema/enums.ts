@@ -65,4 +65,29 @@ export const applicationStatus = pgEnum("application_status", [
 
 export const enquiryStatus = pgEnum("enquiry_status", ["new", "in_progress", "responded", "closed"]);
 
+/** What a /contact message is about. Labels live in src/features/enquiries/options.ts. */
+export const contactTopic = pgEnum("contact_topic", ["general", "joining", "partnership", "media", "press", "other"]);
+
+/** Who is enquiring about a partnership: the kinds of partner the club welcomes. */
+export const partnerType = pgEnum("partner_type", [
+  "business",
+  "organisation",
+  "education",
+  "healthcare",
+  "individual",
+  "football",
+]);
+
+/** The ways of working together a partnership enquiry can express interest in. */
+export const partnershipInterest = pgEnum("partnership_interest", [
+  "club_sponsorship",
+  "player_development",
+  "education",
+  "health_welfare",
+  "kit_equipment",
+  "community",
+  "football",
+  "undecided",
+]);
+
 export const subscriberStatus = pgEnum("subscriber_status", ["pending", "confirmed", "unsubscribed"]);

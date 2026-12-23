@@ -2,7 +2,16 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { id, timestamps, tstz } from "./columns";
-import { applicationStatus, enquiryStatus, footballExperience, playerPosition, subscriberStatus } from "./enums";
+import {
+  applicationStatus,
+  contactTopic,
+  enquiryStatus,
+  footballExperience,
+  partnershipInterest,
+  partnerType,
+  playerPosition,
+  subscriberStatus,
+} from "./enums";
 
 /*
  * Everything in this module is private personal data. None of it is ever
@@ -79,16 +88,18 @@ export const partnershipEnquiries = pgTable(
     id: id(),
     reference: text("reference").notNull(),
     status: enquiryStatus("status").notNull().default("new"),
-    organisation: text("organisation").notNull(),
+    partnerType: partnerType("partner_type").notNull(),
+    /** Null only when the enquiry comes from an individual. */
+    organisation: text("organisation"),
     contactName: text("contact_name").notNull(),
     roleTitle: text("role_title"),
     email: text("email").notNull(),
     phone: text("phone"),
     website: text("website"),
-    interests: text("interests")
+    interests: partnershipInterest("interests")
       .array()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'{}'`),
     message: text("message").notNull(),
     adminNotes: text("admin_notes"),
     handledBy: uuid("handled_by").references(() => users.id, { onDelete: "set null" }),
@@ -98,6 +109,10 @@ export const partnershipEnquiries = pgTable(
   (t) => [
     uniqueIndex("partnership_enquiries_reference_key").on(t.reference),
     index("partnership_enquiries_status_idx").on(t.status, t.createdAt),
+    check(
+      "partnership_enquiries_organisation_check",
+      sql`${t.partnerType} = 'individual' OR ${t.organisation} IS NOT NULL`,
+    ),
   ],
 );
 
@@ -111,7 +126,7 @@ export const contactMessages = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     phone: text("phone"),
-    topic: text("topic").notNull(),
+    topic: contactTopic("topic").notNull(),
     subject: text("subject").notNull(),
     message: text("message").notNull(),
     adminNotes: text("admin_notes"),

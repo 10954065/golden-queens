@@ -1,32 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
-import { getSiteUrl } from "@/config/site";
-import { getDb, isDatabaseConfigured } from "@/db/client";
 import { describeDbError } from "@/db/errors";
-import { getServerEnv } from "@/lib/env";
-import { getMailer } from "@/lib/mail/mailer";
-import { getClientIp, inspectSubmission } from "@/lib/security/form-guard";
+import { resolveFormDeps } from "@/lib/forms/server-deps";
+import { inspectSubmission } from "@/lib/security/form-guard";
 import { APPLICATION_MESSAGES, type ApplicationFormState } from "./form-state";
-import { processApplication, type RecruitmentDeps } from "./handlers";
+import { processApplication } from "./handlers";
 import { createApplicationReference } from "./reference";
 import { parseApplication, readApplicationForm } from "./schema";
-
-/** Real dependencies, or null when the database or secret is not configured. */
-async function resolveDeps(): Promise<RecruitmentDeps | null> {
-  if (!isDatabaseConfigured()) return null;
-  const env = getServerEnv();
-  if (!env.AUTH_SECRET) return null;
-  const requestHeaders = await headers();
-  return {
-    db: getDb(),
-    secret: env.AUTH_SECRET,
-    siteUrl: getSiteUrl(),
-    mailer: getMailer(),
-    clubInbox: env.CLUB_INBOX_EMAIL ?? null,
-    clientIp: getClientIp(requestHeaders),
-  };
-}
 
 /**
  * Receives a player application from /join. Validation runs again here
@@ -53,7 +33,7 @@ export async function submitApplication(
   }
 
   try {
-    const deps = await resolveDeps();
+    const deps = await resolveFormDeps();
     if (!deps) {
       console.error("[recruitment] applications unavailable: DATABASE_URL or AUTH_SECRET is not set");
       return { status: "error", message: APPLICATION_MESSAGES.unavailable, values };

@@ -156,6 +156,25 @@ export interface ChoiceOption {
   hint?: string;
 }
 
+/** A card around one radio or checkbox: the whole card is the click target. */
+function choiceCardClass(error?: string) {
+  return cn(
+    "flex min-h-14 cursor-pointer gap-3 rounded-[4px] border border-navy-950/15 bg-white px-4 py-3.5 transition-colors",
+    "hover:border-navy-950/35 has-checked:border-navy-900 has-checked:bg-navy-950/[0.03] has-checked:shadow-[inset_0_0_0_1px_var(--color-navy-900)]",
+    "has-focus-visible:ring-3 has-focus-visible:ring-gold-400/45",
+    error && "border-crimson-500/60",
+  );
+}
+
+function ChoiceText({ option }: { option: ChoiceOption }) {
+  return (
+    <span className="leading-snug">
+      <span className="block font-semibold text-navy-950">{option.label}</span>
+      {option.hint ? <span className="mt-0.5 block text-sm text-stone-500">{option.hint}</span> : null}
+    </span>
+  );
+}
+
 interface ChoiceCardsProps {
   /** Group id: the legend, hint and error hang off it; each radio is `${id}-${value}`. */
   id: string;
@@ -189,16 +208,7 @@ export function ChoiceCards({ id, name, legend, hint, error, options, defaultVal
         {options.map((option) => {
           const optionId = `${id}-${option.value}`;
           return (
-            <label
-              key={option.value}
-              htmlFor={optionId}
-              className={cn(
-                "flex min-h-14 cursor-pointer gap-3 rounded-[4px] border border-navy-950/15 bg-white px-4 py-3.5 transition-colors",
-                "hover:border-navy-950/35 has-checked:border-navy-900 has-checked:bg-navy-950/[0.03] has-checked:shadow-[inset_0_0_0_1px_var(--color-navy-900)]",
-                "has-focus-visible:ring-3 has-focus-visible:ring-gold-400/45",
-                error && "border-crimson-500/60",
-              )}
-            >
+            <label key={option.value} htmlFor={optionId} className={choiceCardClass(error)}>
               <input
                 id={optionId}
                 type="radio"
@@ -207,10 +217,7 @@ export function ChoiceCards({ id, name, legend, hint, error, options, defaultVal
                 defaultChecked={defaultValue === option.value}
                 className={cn(radioClass, error && "border-crimson-500 checked:border-navy-900")}
               />
-              <span className="leading-snug">
-                <span className="block font-semibold text-navy-950">{option.label}</span>
-                {option.hint ? <span className="mt-0.5 block text-sm text-stone-500">{option.hint}</span> : null}
-              </span>
+              <ChoiceText option={option} />
             </label>
           );
         })}
@@ -226,6 +233,53 @@ const checkboxClass = cn(
   "checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23fdfbf6%22%20stroke-width%3D%222.5%22%3E%3Cpath%20d%3D%22M3.5%208.5l3%203%206-7%22/%3E%3C/svg%3E')]",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 aria-invalid:border-crimson-500",
 );
+
+interface CheckboxCardsProps {
+  /** Group id: the legend, hint and error hang off it; each checkbox is `${id}-${value}`. */
+  id: string;
+  name: string;
+  legend: ReactNode;
+  hint?: ReactNode;
+  error?: string;
+  options: readonly ChoiceOption[];
+  defaultValues?: readonly string[];
+  columns?: 1 | 2;
+  className?: string;
+}
+
+/** A group of checkboxes drawn as cards, for questions that take several answers. */
+export function CheckboxCards({ id, name, legend, hint, error, options, defaultValues, columns = 2, className }: CheckboxCardsProps) {
+  return (
+    <fieldset id={id} aria-describedby={describedBy(id, hint, error)} className={className}>
+      <legend className={labelClass}>{legend}</legend>
+      {hint ? (
+        <span id={`${id}-hint`} className={hintClass}>
+          {hint}
+        </span>
+      ) : null}
+      <div className={cn("mt-3 grid gap-3", columns === 2 && "sm:grid-cols-2")}>
+        {options.map((option) => {
+          const optionId = `${id}-${option.value}`;
+          return (
+            <label key={option.value} htmlFor={optionId} className={choiceCardClass(error)}>
+              <input
+                id={optionId}
+                type="checkbox"
+                name={name}
+                value={option.value}
+                defaultChecked={defaultValues?.includes(option.value)}
+                aria-invalid={error ? true : undefined}
+                className={checkboxClass}
+              />
+              <ChoiceText option={option} />
+            </label>
+          );
+        })}
+      </div>
+      <FieldError id={id} message={error} />
+    </fieldset>
+  );
+}
 
 interface CheckboxFieldProps {
   id: string;

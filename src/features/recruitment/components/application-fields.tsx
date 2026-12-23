@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { ChoiceCards, CheckboxField, SelectField, TextAreaField, TextField } from "@/components/forms/form-controls";
+import { FormSection } from "@/components/forms/form-section";
 import {
   COMPLETED_BY,
   EDUCATION_STATUSES,
@@ -23,21 +23,6 @@ export function fieldId(field: ApplicationField): string {
 
 const linkClass = "font-semibold text-navy-900 underline underline-offset-4 hover:text-crimson-700";
 
-function FormSection({ step, title, intro, children }: { step: number; title: string; intro?: ReactNode; children: ReactNode }) {
-  return (
-    <section aria-labelledby={`${FIELD_ID_PREFIX}-step-${step}`} className="border-t border-navy-950/10 pt-8 first:border-t-0 first:pt-0">
-      <h3 id={`${FIELD_ID_PREFIX}-step-${step}`} className="flex items-baseline gap-3 font-display text-xl font-extrabold tracking-tight text-navy-950 uppercase">
-        <span aria-hidden className="tabular text-base text-gold-700">
-          {String(step).padStart(2, "0")}
-        </span>
-        {title}
-      </h3>
-      {intro ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">{intro}</p> : null}
-      <div className="mt-6 space-y-6">{children}</div>
-    </section>
-  );
-}
-
 interface ApplicationFieldsProps {
   errors: ApplicationFieldErrors;
   values: ApplicationFormValues;
@@ -56,7 +41,7 @@ export function ApplicationFields({ errors, values }: ApplicationFieldsProps) {
 
   return (
     <div className="space-y-10">
-      <FormSection step={1} title="Who is completing this form?">
+      <FormSection idPrefix={FIELD_ID_PREFIX} step={1} title="Who is completing this form?">
         <ChoiceCards
           id={id("completedBy")}
           name="completedBy"
@@ -68,7 +53,7 @@ export function ApplicationFields({ errors, values }: ApplicationFieldsProps) {
         />
       </FormSection>
 
-      <FormSection step={2} title="About the player">
+      <FormSection idPrefix={FIELD_ID_PREFIX} step={2} title="About the player">
         <div className="grid gap-6 sm:grid-cols-2">
           <TextField
             id={id("firstName")}
@@ -123,7 +108,7 @@ export function ApplicationFields({ errors, values }: ApplicationFieldsProps) {
         />
       </FormSection>
 
-      <FormSection step={3} title="Football" intro="Beginners are welcome. There are no wrong answers here.">
+      <FormSection idPrefix={FIELD_ID_PREFIX} step={3} title="Football" intro="Beginners are welcome. There are no wrong answers here.">
         <ChoiceCards
           id={id("experienceLevel")}
           name="experienceLevel"
@@ -165,7 +150,7 @@ export function ApplicationFields({ errors, values }: ApplicationFieldsProps) {
         />
       </FormSection>
 
-      <FormSection step={4} title="Contact details">
+      <FormSection idPrefix={FIELD_ID_PREFIX} step={4} title="Contact details">
         <p className="rounded-[4px] border border-dashed border-navy-950/20 bg-ivory-100 px-4 py-3.5 text-sm text-stone-600 group-has-[[name=completedBy]:checked]/apply:hidden">
           Choose who is completing this form in step 1 to see the contact questions.
         </p>
@@ -254,7 +239,7 @@ export function ApplicationFields({ errors, values }: ApplicationFieldsProps) {
         </div>
       </FormSection>
 
-      <FormSection step={5} title="Anything else">
+      <FormSection idPrefix={FIELD_ID_PREFIX} step={5} title="Anything else">
         <TextAreaField
           id={id("aboutPlayer")}
           name="aboutPlayer"
@@ -278,7 +263,7 @@ export function ApplicationFields({ errors, values }: ApplicationFieldsProps) {
         />
       </FormSection>
 
-      <FormSection step={6} title="Consent">
+      <FormSection idPrefix={FIELD_ID_PREFIX} step={6} title="Consent">
         <CheckboxField
           id={id("consentDataProcessing")}
           name="consentDataProcessing"

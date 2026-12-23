@@ -1,3 +1,5 @@
+import { choiceLabel, choiceValues, type Choice } from "@/lib/forms/fields";
+
 /**
  * Choices offered on the player application form (/join). The values are what
  * the database stores; the labels are what families see on the form and what
@@ -5,10 +7,7 @@
  * a choice is only ever defined here.
  */
 
-export interface Choice<Value extends string> {
-  value: Value;
-  label: string;
-}
+export { choiceLabel, choiceValues, type Choice };
 
 /** Who fills in the form decides who consents: the player herself (18 or over) or a parent or guardian. */
 export const COMPLETED_BY = [
@@ -66,15 +65,3 @@ export type PositionChoice = ValuesOf<typeof POSITION_CHOICES>;
 export type GuardianRelationship = ValuesOf<typeof GUARDIAN_RELATIONSHIPS>;
 export type EducationStatus = ValuesOf<typeof EDUCATION_STATUSES>;
 export type HowHeard = ValuesOf<typeof HOW_HEARD>;
-
-/** The values of a choice list, as the non-empty tuple z.enum expects. */
-export function choiceValues<T extends readonly [{ value: string }, ...{ value: string }[]]>(
-  choices: T,
-): [ValuesOf<T>, ...ValuesOf<T>[]] {
-  return choices.map((choice) => choice.value) as [ValuesOf<T>, ...ValuesOf<T>[]];
-}
-
-/** The label for a stored value, or null for an unknown or empty one. */
-export function choiceLabel(choices: readonly Choice<string>[], value: string | null | undefined): string | null {
-  return choices.find((choice) => choice.value === value)?.label ?? null;
-}

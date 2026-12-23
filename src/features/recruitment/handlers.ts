@@ -1,7 +1,8 @@
 import type { Database } from "@/db/client";
-import { describeDbError } from "@/db/errors";
 import { formatKickoffTime, formatLongDate } from "@/lib/format";
-import type { Mailer, MailResult } from "@/lib/mail/mailer";
+import { describeMailFailure, mailboxKey } from "@/lib/mail/delivery";
+import type { Mailer } from "@/lib/mail/mailer";
+import { runAfterSave } from "@/lib/forms/submission";
 import { hashIdentifier, hashIp } from "@/lib/security/crypto";
 import { consumeRateLimit, type RateLimitRule } from "@/lib/security/rate-limit";
 import { applicationAcknowledgementEmail, newApplicationNotificationEmail } from "./emails";
@@ -43,28 +44,12 @@ export const ACK_EMAIL_LIMIT: RateLimitRule = { action: "application-ack-email",
 export const APPLY_GLOBAL_LIMIT: RateLimitRule = { action: "application-all", limit: 100, windowMs: HOUR_MS };
 const GLOBAL_KEY = "site";
 
-const GMAIL_DOMAINS = new Set(["gmail.com", "googlemail.com"]);
-
-/** One key per inbox: "+tag" suffixes are dropped, and so are the dots Gmail ignores. */
-export function mailboxKey(email: string): string {
-  const address = email.trim().toLowerCase();
-  const at = address.lastIndexOf("@");
-  const domain = address.slice(at + 1);
-  const local = address.slice(0, at).split("+")[0] ?? "";
-  return GMAIL_DOMAINS.has(domain) ? `${local.replaceAll(".", "")}@gmail.com` : `${local}@${domain}`;
-}
+export { mailboxKey } from "@/lib/mail/delivery";
 
 /** The last nine digits identify a Ghanaian number however it was typed ("024..." or "+233 24..."). */
 const CONTACT_KEY_DIGITS = 9;
 
 export type ApplicationResult = { ok: true; reference: string } | { ok: false; reason: "rate_limited" };
-
-/** "Resend responded 422", without the provider's detail, which may quote the address. */
-function mailFailure(result: MailResult): string | null {
-  if (result.status === "failed") return result.error.split(":")[0] ?? "failed";
-  if (result.status === "skipped") return result.reason;
-  return null;
-}
 
 async function sendAcknowledgement(deps: RecruitmentDeps, input: ApplicationInput, reference: string, now: Date) {
   const to = input.guardian ? input.guardian.email : input.playerEmail;
@@ -74,7 +59,7 @@ async function sendAcknowledgement(deps: RecruitmentDeps, input: ApplicationInpu
   if (!limit.allowed) return;
 
   const email = applicationAcknowledgementEmail({ reference, siteUrl: deps.siteUrl.toString() });
-  const failure = mailFailure(await deps.mailer.send({ ...email, to, idempotencyKey: `application-ack:${reference}` }));
+  const failure = describeMailFailure(await deps.mailer.send({ ...email, to, idempotencyKey: `application-ack:${reference}` }));
   if (failure) console.error(`[recruitment] acknowledgement for ${reference} not sent (${failure})`);
 }
 
@@ -87,19 +72,10 @@ async function notifyClub(deps: RecruitmentDeps, input: ApplicationInput, refere
     receivedAt: `${formatLongDate(now)} at ${formatKickoffTime(now, false)}`,
     siteUrl: deps.siteUrl.toString(),
   });
-  const failure = mailFailure(
+  const failure = describeMailFailure(
     await deps.mailer.send({ ...email, to: deps.clubInbox, idempotencyKey: `application-notify:${reference}` }),
   );
   if (failure) console.error(`[recruitment] club notification for ${reference} not sent (${failure})`);
-}
-
-/** Runs an after-save step; the application already stands, so a failure here is logged, never thrown. */
-async function afterSave(step: string, run: () => Promise<void>): Promise<void> {
-  try {
-    await run();
-  } catch (error) {
-    console.error(`[recruitment] ${step} failed: ${describeDbError(error)}`);
-  }
 }
 
 export async function processApplication(deps: RecruitmentDeps, input: ApplicationInput): Promise<ApplicationResult> {
@@ -125,8 +101,8 @@ export async function processApplication(deps: RecruitmentDeps, input: Applicati
   const stored = await insertApplication(deps.db, input, { now, ipHash, createReference: deps.createReference });
 
   await Promise.all([
-    afterSave("acknowledgement", () => sendAcknowledgement(deps, input, stored.reference, now)),
-    afterSave("club notification", () => notifyClub(deps, input, stored.reference, now)),
+    runAfterSave("recruitment", "acknowledgement", () => sendAcknowledgement(deps, input, stored.reference, now)),
+    runAfterSave("recruitment", "club notification", () => notifyClub(deps, input, stored.reference, now)),
   ]);
   return { ok: true, reference: stored.reference };
 }

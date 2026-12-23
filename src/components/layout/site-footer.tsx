@@ -1,22 +1,20 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { cacheLife } from "next/cache";
 import { MapPin, Mail, Phone } from "lucide-react";
 import { footerNav, legalNav } from "@/config/navigation";
 import { siteConfig, locationLabel } from "@/config/site";
 import { Crest } from "@/components/brand/crest";
 import { CrownMark } from "@/components/brand/crown-mark";
-import { SocialIcon, socialLabels, type SocialPlatform } from "./social-icons";
-
-export type FooterContact = { email?: string | null; phone?: string | null };
-export type FooterSocial = { platform: SocialPlatform; url: string };
+import { getPublicSettings } from "@/lib/settings/queries";
+import { SocialIcon, socialLabels } from "./social-icons";
 
 type SiteFooterProps = {
-  contact?: FooterContact;
-  socials?: readonly FooterSocial[];
   /** Newsletter sign-up slot (rendered by the site layout). */
   newsletter?: ReactNode;
 };
+
+const footerContactLinkClass = "link-underline hover:text-ivory-50";
 
 async function CopyrightYear() {
   "use cache";
@@ -24,7 +22,64 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function SiteFooter({ contact, socials = [], newsletter }: SiteFooterProps) {
+/** The club's official accounts, once confirmed in Admin, Settings. */
+async function FooterSocials() {
+  const { socials } = await getPublicSettings();
+  if (!socials.length) return null;
+  return (
+    <ul className="mt-8 flex flex-wrap gap-2" aria-label="Golden Queens on social media">
+      {socials.map((social) => (
+        <li key={social.url}>
+          <a
+            href={social.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${socialLabels[social.platform]} (opens in a new tab)`}
+            className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 text-ivory-50/80 transition-colors hover:border-gold-400 hover:text-gold-300"
+          >
+            <SocialIcon platform={social.platform} className="size-[18px]" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Email, phone and WhatsApp, each shown only once confirmed in Admin, Settings. */
+async function FooterContactItems() {
+  const { contact } = await getPublicSettings();
+  return (
+    <>
+      {contact.email ? (
+        <li className="flex gap-3">
+          <Mail aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-400" />
+          <a href={`mailto:${contact.email}`} className={`${footerContactLinkClass} break-all`}>
+            {contact.email}
+          </a>
+        </li>
+      ) : null}
+      {contact.phone ? (
+        <li className="flex gap-3">
+          <Phone aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-400" />
+          <a href={contact.phone.href} className={footerContactLinkClass}>
+            {contact.phone.display}
+          </a>
+        </li>
+      ) : null}
+      {contact.whatsapp ? (
+        <li className="flex gap-3">
+          <SocialIcon platform="whatsapp" className="mt-0.5 size-4 shrink-0 text-gold-400" />
+          <a href={contact.whatsapp.href} target="_blank" rel="noopener noreferrer" className={footerContactLinkClass}>
+            WhatsApp {contact.whatsapp.display}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ) : null}
+    </>
+  );
+}
+
+export function SiteFooter({ newsletter }: SiteFooterProps) {
   return (
     <footer className="surface-dark grain relative overflow-hidden bg-navy-950 text-ivory-50">
       {/* Signature motto band */}
@@ -57,23 +112,9 @@ export function SiteFooter({ contact, socials = [], newsletter }: SiteFooterProp
             A grassroots women&apos;s football club developing confident footballers and well-rounded young
             women in Greater Accra, Ghana.
           </p>
-          {socials.length ? (
-            <ul className="mt-8 flex flex-wrap gap-2" aria-label="Golden Queens on social media">
-              {socials.map((social) => (
-                <li key={social.platform}>
-                  <a
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${socialLabels[social.platform]} (opens in a new tab)`}
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 text-ivory-50/80 transition-colors hover:border-gold-400 hover:text-gold-300"
-                  >
-                    <SocialIcon platform={social.platform} className="size-[18px]" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <Suspense fallback={null}>
+            <FooterSocials />
+          </Suspense>
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-5">
@@ -100,22 +141,9 @@ export function SiteFooter({ contact, socials = [], newsletter }: SiteFooterProp
               <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-400" />
               <span>{locationLabel}</span>
             </li>
-            {contact?.email ? (
-              <li className="flex gap-3">
-                <Mail aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-400" />
-                <a href={`mailto:${contact.email}`} className="link-underline break-all hover:text-ivory-50">
-                  {contact.email}
-                </a>
-              </li>
-            ) : null}
-            {contact?.phone ? (
-              <li className="flex gap-3">
-                <Phone aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-400" />
-                <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="link-underline hover:text-ivory-50">
-                  {contact.phone}
-                </a>
-              </li>
-            ) : null}
+            <Suspense fallback={null}>
+              <FooterContactItems />
+            </Suspense>
           </ul>
           <Link
             href="/contact"

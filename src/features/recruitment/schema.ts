@@ -1,4 +1,17 @@
 import { z } from "zod";
+import {
+  FIELD_LIMITS,
+  firstIssuePerField,
+  optionalChoice,
+  optionalEmail,
+  optionalLine,
+  optionalName,
+  optionalParagraphs,
+  optionalPhone,
+  personName,
+  readFormValues,
+  requiredLine,
+} from "@/lib/forms/fields";
 import { toClubIsoDate } from "@/lib/format";
 import {
   choiceValues,
@@ -31,7 +44,9 @@ export const ADULT_AGE = 18;
 const MIN_PLAUSIBLE_AGE = 4;
 const MAX_PLAUSIBLE_AGE = 60;
 
-export const LIMITS = { name: 60, line: 80, paragraph: 1000, email: 254, phone: 24 } as const;
+export const LIMITS = FIELD_LIMITS;
+
+export { normalisePhone } from "@/lib/forms/fields";
 
 export const APPLICATION_FIELDS = [
   "completedBy",
@@ -105,128 +120,12 @@ export type ParsedApplication =
 
 /* ---------- Reading the form ---------- */
 
-const MAX_RAW_LENGTH = 4000;
-// C0 controls and DEL, keeping tab and newline for the longer answers; then invisible
-// characters that could disguise text in the admin area: direction overrides and
-// isolates, zero-width space and the byte-order mark. Zero-width joiners stay, since
-// some scripts and emoji need them.
-const CONTROL_CHARACTERS =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​‪-‮⁦-⁩﻿]/g;
-
-function cleanRaw(value: string): string {
-  return value.slice(0, MAX_RAW_LENGTH).replace(/\r\n?/g, "\n").replace(CONTROL_CHARACTERS, "");
-}
-
 /** Reads the known fields from a submission; anything else in the form is ignored. */
 export function readApplicationForm(formData: FormData): ApplicationFormValues {
-  return Object.fromEntries(
-    APPLICATION_FIELDS.flatMap((field) => {
-      const raw = formData.get(field);
-      return typeof raw === "string" ? [[field, cleanRaw(raw)]] : [];
-    }),
-  );
+  return readFormValues(formData, APPLICATION_FIELDS);
 }
 
 /* ---------- Field rules ---------- */
-
-const singleLine = (value: string) => value.replace(/\s+/g, " ").trim();
-const paragraphs = (value: string) =>
-  value
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-
-/** Letters (any script), with spaces, hyphens, apostrophes and full stops between them. */
-const NAME_PATTERN = /^[\p{L}\p{M}](?:[\p{L}\p{M}'’ .-]*[\p{L}\p{M}.])?$/u;
-
-function personName(what: string) {
-  return z
-    .string()
-    .transform(singleLine)
-    .pipe(
-      z
-        .string()
-        .min(1, `Enter ${what}.`)
-        .max(LIMITS.name, `Keep ${what} under ${LIMITS.name} characters.`)
-        .regex(NAME_PATTERN, `Use letters, spaces, hyphens or apostrophes in ${what}.`),
-    );
-}
-
-function optionalName(what: string) {
-  return z
-    .string()
-    .transform(singleLine)
-    .pipe(
-      z
-        .string()
-        .max(LIMITS.name, `Keep ${what} under ${LIMITS.name} characters.`)
-        .refine((value) => value === "" || NAME_PATTERN.test(value), {
-          error: `Use letters, spaces, hyphens or apostrophes in ${what}.`,
-        }),
-    )
-    .transform((value) => value || null);
-}
-
-function requiredLine(what: string) {
-  return z
-    .string()
-    .transform(singleLine)
-    .pipe(z.string().min(1, `Enter ${what}.`).max(LIMITS.line, `Keep this under ${LIMITS.line} characters.`));
-}
-
-const optionalLine = z
-  .string()
-  .transform(singleLine)
-  .pipe(z.string().max(LIMITS.line, `Keep this under ${LIMITS.line} characters.`))
-  .transform((value) => value || null);
-
-const optionalParagraphs = z
-  .string()
-  .transform(paragraphs)
-  .pipe(z.string().max(LIMITS.paragraph, `Keep this under ${LIMITS.paragraph} characters.`))
-  .transform((value) => value || null);
-
-function optionalChoice<T extends readonly [{ value: string }, ...{ value: string }[]]>(choices: T) {
-  return z
-    .enum(["", ...choiceValues(choices)], { error: "Choose one of the options listed." })
-    .transform((value) => (value === "" ? null : (value as T[number]["value"])));
-}
-
-const PHONE_CHARACTERS = /^\+?[\d\s().-]+$/;
-const MIN_PHONE_DIGITS = 9;
-const MAX_PHONE_DIGITS = 15;
-const PHONE_ERROR = "Enter a phone number, like 024 123 4567 or +233 24 123 4567.";
-
-/** "+233 24-123 4567" becomes "+233241234567"; null when it is not a plausible phone number. */
-export function normalisePhone(value: string): string | null {
-  const trimmed = value.trim();
-  if (!PHONE_CHARACTERS.test(trimmed)) return null;
-  const digits = trimmed.replace(/\D/g, "");
-  if (digits.length < MIN_PHONE_DIGITS || digits.length > MAX_PHONE_DIGITS) return null;
-  return `${trimmed.startsWith("+") ? "+" : ""}${digits}`;
-}
-
-const optionalPhone = z
-  .string()
-  .max(LIMITS.phone, PHONE_ERROR)
-  .transform((value, ctx) => {
-    if (value.trim() === "") return null;
-    const phone = normalisePhone(value);
-    if (phone) return phone;
-    ctx.issues.push({ code: "custom", message: PHONE_ERROR, input: value });
-    return z.NEVER;
-  });
-
-const emailFormat = z.email();
-const optionalEmail = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(LIMITS.email, "That email address is too long.")
-  .refine((value) => value === "" || emailFormat.safeParse(value).success, {
-    error: "Enter a valid email address, like name@example.com.",
-  })
-  .transform((value) => value || null);
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -261,15 +160,15 @@ const fieldsSchema = z.object({
   experienceLevel: z.enum(choiceValues(EXPERIENCE_LEVELS), {
     error: "Choose the option that best describes the player's football so far.",
   }),
-  currentClub: optionalLine,
-  experience: optionalParagraphs,
+  currentClub: optionalLine(),
+  experience: optionalParagraphs(),
   playerPhone: optionalPhone,
   playerEmail: optionalEmail,
   guardianName: optionalName("the parent or guardian's name"),
   guardianRelationship: optionalChoice(GUARDIAN_RELATIONSHIPS),
   guardianPhone: optionalPhone,
   guardianEmail: optionalEmail,
-  aboutPlayer: optionalParagraphs,
+  aboutPlayer: optionalParagraphs(),
   howHeard: optionalChoice(HOW_HEARD),
   consentDataProcessing: z.literal(true, {
     error: "Please agree to the club using this information to consider the application.",
@@ -325,15 +224,6 @@ function fieldsToIgnore(completedBy: string | undefined): readonly ApplicationFi
   return [];
 }
 
-function firstIssuePerField(issues: readonly z.core.$ZodIssue[]): ApplicationFieldErrors {
-  const errors: ApplicationFieldErrors = {};
-  for (const issue of issues) {
-    const field = issue.path[0] as ApplicationField | undefined;
-    if (field && !errors[field]) errors[field] = issue.message;
-  }
-  return errors;
-}
-
 type ParsedFields = z.output<typeof fieldsSchema>;
 
 function toInput(data: ParsedFields): ApplicationInput {
@@ -383,7 +273,7 @@ export function parseApplication(values: ApplicationFormValues, now: Date): Pars
   const result = fieldsSchema.safeParse(raw);
   const fieldErrors: ApplicationFieldErrors = {
     ...checkAcrossFields(values, toClubIsoDate(now)),
-    ...(result.success ? {} : firstIssuePerField(result.error.issues)),
+    ...(result.success ? {} : firstIssuePerField<ApplicationField>(result.error.issues)),
   };
 
   if (!result.success || Object.keys(fieldErrors).length > 0) return { success: false, fieldErrors };

@@ -1,37 +1,18 @@
 "use server";
 
-import { headers } from "next/headers";
-import { getSiteUrl } from "@/config/site";
-import { getDb, isDatabaseConfigured } from "@/db/client";
-import { getServerEnv } from "@/lib/env";
-import { getMailer } from "@/lib/mail/mailer";
-import { getClientIp, inspectSubmission } from "@/lib/security/form-guard";
+import { resolveFormDeps } from "@/lib/forms/server-deps";
+import { inspectSubmission } from "@/lib/security/form-guard";
 import {
   SIGNUP_MESSAGES,
   type ConfirmFormState,
   type SignupFormState,
   type UnsubscribeFormState,
 } from "./form-state";
-import { processConfirmation, processSignup, processUnsubscribe, type NewsletterDeps } from "./handlers";
+import { processConfirmation, processSignup, processUnsubscribe } from "./handlers";
 import { parseSignupForm } from "./schema";
 
 const MAX_ECHO_EMAIL = 254;
 const MAX_ECHO_NAME = 80;
-
-/** Real dependencies, or null when the database or secret is not configured. */
-async function resolveDeps(): Promise<NewsletterDeps | null> {
-  if (!isDatabaseConfigured()) return null;
-  const secret = getServerEnv().AUTH_SECRET;
-  if (!secret) return null;
-  const requestHeaders = await headers();
-  return {
-    db: getDb(),
-    secret,
-    siteUrl: getSiteUrl(),
-    mailer: getMailer(),
-    clientIp: getClientIp(requestHeaders),
-  };
-}
 
 function field(formData: FormData, name: string, max: number): string {
   const value = formData.get(name);
@@ -53,7 +34,7 @@ export async function subscribeToNewsletter(_previous: SignupFormState, formData
   }
 
   try {
-    const deps = await resolveDeps();
+    const deps = await resolveFormDeps();
     if (!deps) {
       console.error("[newsletter] sign-up unavailable: DATABASE_URL or AUTH_SECRET is not set");
       return { status: "error", message: SIGNUP_MESSAGES.unavailable, values };
@@ -75,7 +56,7 @@ export async function confirmNewsletterSubscription(
 ): Promise<ConfirmFormState> {
   const token = field(formData, "token", 256);
   try {
-    const deps = await resolveDeps();
+    const deps = await resolveFormDeps();
     if (!deps) return { status: "unavailable" };
     return { status: await processConfirmation(deps, token) };
   } catch (error) {
@@ -91,7 +72,7 @@ export async function unsubscribeFromNewsletter(
   const id = field(formData, "id", 64);
   const signature = field(formData, "sig", 128);
   try {
-    const deps = await resolveDeps();
+    const deps = await resolveFormDeps();
     if (!deps) return { status: "unavailable" };
     return { status: await processUnsubscribe(deps, id, signature) };
   } catch (error) {

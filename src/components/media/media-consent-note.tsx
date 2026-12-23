@@ -21,7 +21,7 @@ export function MediaConsentNote({ className }: { className?: string }) {
         <p>
           Photographs and video are published only once the club has confirmed permission to use them, from each player
           or from a parent or guardian for younger players. To ask for an image to be removed,{" "}
-          <Link href="/contact" className="link-underline font-semibold text-navy-950">
+          <Link href="/contact?topic=media#contact-form" className="link-underline font-semibold text-navy-950">
             contact the club
           </Link>
           .

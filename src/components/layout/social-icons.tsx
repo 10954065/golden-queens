@@ -1,10 +1,11 @@
 import type { SVGProps } from "react";
+import type { SocialPlatform } from "@/lib/settings/schema";
 
 /**
  * Brand glyphs for social platforms (lucide no longer ships brand marks).
  * Simple single-path icons drawn at 24×24, inheriting currentColor.
  */
-export type SocialPlatform = "instagram" | "facebook" | "x" | "tiktok" | "youtube" | "linkedin" | "whatsapp";
+export type { SocialPlatform };
 
 const paths: Record<SocialPlatform, string> = {
   instagram:

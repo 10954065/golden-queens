@@ -183,7 +183,7 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `TeamCrest`, `MatchStateBadge`, `OutcomeBadge` | `components/fixtures/team-crest.tsx`, `match-badges.tsx` | Club crest, or a consented opponent crest, or initials. Badges show live, postponed, cancelled and "result to follow"; W/D/L letters always carry the full word for screen readers |
 | `MatchHero`, `MatchTimeline`, `MatchdaySquad`, `MatchFacts`, `MatchReportCard` | `components/fixtures/*` | The match page. The scoreboard is visual only, with an `sr-only` heading and score sentence. Timeline and squad name Golden Queens players only through public profiles; empty sections are omitted |
 | `StandingsTable` | `components/fixtures/standings-table.tsx` | A competition table exactly as supplied, with its as-of date and source. The Golden Queens row is highlighted; GF/GA hide below `sm` |
-| `TextField`, `TextAreaField`, `SelectField`, `ChoiceCards`, `CheckboxField` | `components/forms/form-controls.tsx` | Native controls for public forms on light surfaces: visible labels, "(optional)" tags, hints and errors linked by `aria-describedby`, `aria-invalid` on the field (on the `radiogroup` for `ChoiceCards`). Each radio's id is `${groupId}-${value}` |
+| `TextField`, `TextAreaField`, `SelectField`, `ChoiceCards`, `CheckboxCards`, `CheckboxField` | `components/forms/form-controls.tsx` | Native controls for public forms on light surfaces: visible labels, "(optional)" tags, hints and errors linked by `aria-describedby`, `aria-invalid` on the field (on the `radiogroup` for `ChoiceCards`, on each box for `CheckboxCards`, a `fieldset` with one hint and one error for the group). Each radio's or checkbox's id is `${groupId}-${value}` |
 | `ErrorSummary` | `components/forms/error-summary.tsx` | The list of problems shown above a form after a failed submit. It takes focus; each link focuses its field and scrolls it to the centre, clear of the sticky header |
 | `ApplicationForm` | `features/recruitment/components/application-form.tsx` | The `/join` form. One page, no steps: CSS `:has()` on the "who is completing" radios shows the player or the guardian contact block, so it works without JavaScript. On success it is replaced by `ApplicationReceived` (reference, copy button, next steps) |
 | `ProgrammeAreas`, `DevelopmentPace`, `WelfareCommitments` | `components/academy/*` | The `/academy` sections, from `src/content/academy.ts`. Anchors: `#programme`, `#welfare` (the consent checkbox links here) |
@@ -198,7 +198,12 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `PhotoGallery`, `Lightbox` | `components/media/*` | CSS-columns masonry (gallery pages) or an even 4:5 `grid` cropped at each photo's focal point, lazy-loaded. Every tile is a link to the full image; with JavaScript it opens the full-screen viewer (Radix dialog: arrow keys, Home / End, swipe, an announced counter, caption and credit). With `pageSize`, a "Show N more" button adds a page and moves focus to the first photo added; use it with `grid`, where added rows never reflow |
 | `ClubPhotoLibrary` | `components/media/club-photo-library.tsx` | The "Club photography" section on `/media`: every photo in the manifest, with theme pills (Training, Games, Conditioning, Together, Portraits, from `features/media/club-library.ts`) and pages of 12. It is static, so it shows even when the database cannot, and leads the page until galleries are published. No captions: the alt text describes the action only |
 | `GalleryCard`, `GalleryBrowser` | `components/media/*` | Gallery cards (cover, category, date, photo and video counts) and the `/media` grid. Category pills appear when galleries span more than one category; URL state `?category=` |
-| `MediaConsentNote` | `components/media/media-consent-note.tsx` | "Published with permission" panel on every media page, linking to `/contact` for removal requests |
+| `MediaConsentNote` | `components/media/media-consent-note.tsx` | "Published with permission" panel on every media page, linking to the contact form with the media topic chosen (`/contact?topic=media#contact-form`) for removal requests |
+| `useCheckedForm` | `components/forms/use-checked-form.ts` | The shared client behaviour of every public form: `useActionState`, the browser-side check before sending, field and summary errors, and focus moved to the error summary or the confirmation. Destructure its result, so the React Compiler sees the refs apart from the values read during render |
+| `FormSection`, `ReferenceCard`, `PrivacyNotice` | `components/forms/*` | A numbered form section; the navy reference box with a copy button shown on every confirmation; and the "How we use your information" section (`#privacy-notice`), filled from the notice copy for that form |
+| `ContactForm`, `PartnershipForm`, `EnquiryReceived` | `features/enquiries/components/*` | The `/contact` and `/partnerships` forms, on the same pattern as `ApplicationForm`. CSS `:has()` shows a note for the chosen topic (with a link to `/join` or the partnership form), and hides the organisation and role fields for an individual partner, so both work without JavaScript. `ContactForm` reads `?topic=` in the browser (`useSearchParams`, in its own Suspense boundary), so the form itself is prerendered and a link that changes the topic keeps what was typed; without JavaScript no topic is chosen in advance |
+| `PartnershipCase`, `PartnershipPillars`, `PartnerTypes`, `PartnershipOpportunities`, `PartnershipProcess` | `components/partnerships/*` | The `/partnerships` sections, from `src/content/partnerships.ts`. Anchors: `#why`, `#impact`, `#who`, `#opportunities`, `#process`; the form is `#enquire`. The founding partners panel stays empty until agreements are confirmed: never add a partner or logo in code |
+| `ContactRoutes`, `ContactReach`, `VenueMap` | `components/contact/*` | The `/contact` sections. `ContactRoutes` is a bento of stretched-link cards sending each kind of enquiry to its own form. `ContactReach` shows the email, phone, WhatsApp and social accounts from Admin, Settings, or a dashed "To be confirmed" panel for each. `VenueMap` appears only for a verified location and loads nothing from OpenStreetMap until asked (the Phase 10 CSP must allow `frame-src https://www.openstreetmap.org`). Anchors: `#help`, `#reach`, `#find-us`, `#contact-form` |
 
 Page metadata comes from `pageMetadata({ title, description, path })` in
 [`src/lib/seo.ts`](../src/lib/seo.ts), which sets the canonical URL, Open
@@ -225,6 +230,14 @@ the admin area may use the shadcn form primitives.
 Academy and application copy lives in
 [`src/content/academy.ts`](../src/content/academy.ts). It states no age
 group, schedule, fee, coaching qualification or facility the club has not
+confirmed.
+
+Partnership copy lives in
+[`src/content/partnerships.ts`](../src/content/partnerships.ts) and contact
+copy in [`src/content/contact.ts`](../src/content/contact.ts); the privacy
+notices for both forms are in
+[`src/content/enquiry-privacy.ts`](../src/content/enquiry-privacy.ts). They
+name no sponsor, partner, package, price or response time the club has not
 confirmed.
 
 ---
@@ -261,6 +274,10 @@ The design system includes rules about *what* may be shown:
   used. `NewsArticle` structured data is left out for demonstration
   articles, and pages that show demonstration articles or galleries are
   `noindex`.
+- The partnerships page shows no sponsor names, logos or packages. Contact
+  details, social accounts and the map appear only once confirmed in Admin,
+  Settings; until then each place shows a clearly labelled "To be
+  confirmed" panel, never a sample address or number.
 
 ---
 
