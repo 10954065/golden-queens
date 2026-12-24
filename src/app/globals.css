@@ -272,6 +272,15 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Printing or saving as PDF captures the whole page at once: show any
+     content still waiting to fade in as the visitor scrolls. */
+  @media print {
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
 }
 
 /* ── Composition utilities ─────────────────────────────────────────────── */

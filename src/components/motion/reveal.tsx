@@ -1,8 +1,10 @@
 "use client";
 
 import * as m from "motion/react-m";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { EASE_OUT_EXPO } from "@/lib/motion";
+import { REVEAL_MARGIN } from "./reveal-utils";
+import { useScrollReveal } from "./use-scroll-reveal";
 
 type RevealProps = {
   children: ReactNode;
@@ -23,20 +25,24 @@ const elements = {
 } as const;
 
 /**
- * Fades and lifts content into view once, as it enters the viewport.
- * Content stays fully visible when JavaScript is unavailable (see the
- * `[data-reveal]` noscript rule in the root layout).
+ * Fades and lifts content into view once, as the visitor scrolls to it.
+ * Content is rendered in its final state and only hides just below the fold
+ * once the visitor scrolls (see `useScrollReveal`), so screenshots, printing
+ * and the page before JavaScript loads all show everything.
  */
 export function Reveal({ children, className, delay = 0, y = 28, as = "div" }: RevealProps) {
   const Component = elements[as];
+  const [element, setElement] = useState<Element | null>(null);
+  const isWaiting = useScrollReveal(element, REVEAL_MARGIN) === "waiting";
   return (
     <Component
+      ref={setElement}
       data-reveal=""
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.9, delay, ease: EASE_OUT_EXPO }}
+      initial={false}
+      animate={isWaiting ? { opacity: 0, y } : { opacity: 1, y: 0 }}
+      // Hiding is instant (it happens off screen); the fade in is the visible part.
+      transition={isWaiting ? { duration: 0 } : { duration: 0.9, delay, ease: EASE_OUT_EXPO }}
     >
       {children}
     </Component>

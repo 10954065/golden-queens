@@ -134,8 +134,14 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 3. `prefers-reduced-motion` is honoured globally: Motion runs with
    `reducedMotion="user"`, parallax switches off, and a CSS kill-switch
    neutralises keyframe animations.
-4. Content is never hidden behind animation: server-rendered text is visible
-   without JavaScript (`<noscript>` override for `[data-reveal]`).
+4. Content is never hidden behind animation. `Reveal` and scroll-triggered
+   `TextReveal` render content in its final state; only once the visitor
+   scrolls does content just below the fold hide, to fade in as it arrives
+   (`useScrollReveal`, rules in `reveal-utils.ts`). So a full-page
+   screenshot, a print or PDF (a `@media print` override for
+   `[data-reveal]`), a link preview and the page before JavaScript loads all
+   show everything. Hero headlines (`TextReveal immediate`) rise on load and
+   have a `<noscript>` override for when JavaScript is off.
 5. Never branch rendered markup on `useReducedMotion()` — it is `false` on the
    server and can be `true` on the first client render, which causes a
    hydration mismatch. Cancel motion in CSS instead (e.g.
