@@ -208,7 +208,8 @@ hero photo drift), `animate-scroll-cue`, `animate-marquee`.
 | `useCheckedForm` | `components/forms/use-checked-form.ts` | The shared client behaviour of every public form: `useActionState`, the browser-side check before sending, field and summary errors, and focus moved to the error summary or the confirmation. Destructure its result, so the React Compiler sees the refs apart from the values read during render |
 | `FormSection`, `ReferenceCard`, `PrivacyNotice` | `components/forms/*` | A numbered form section; the navy reference box with a copy button shown on every confirmation; and the "How we use your information" section (`#privacy-notice`), filled from the notice copy for that form |
 | `ContactForm`, `PartnershipForm`, `EnquiryReceived` | `features/enquiries/components/*` | The `/contact` and `/partnerships` forms, on the same pattern as `ApplicationForm`. CSS `:has()` shows a note for the chosen topic (with a link to `/join` or the partnership form), and hides the organisation and role fields for an individual partner, so both work without JavaScript. `ContactForm` reads `?topic=` in the browser (`useSearchParams`, in its own Suspense boundary), so the form itself is prerendered and a link that changes the topic keeps what was typed; without JavaScript no topic is chosen in advance |
-| `PartnershipCase`, `PartnershipPillars`, `PartnerTypes`, `PartnershipOpportunities`, `PartnershipProcess` | `components/partnerships/*` | The `/partnerships` sections, from `src/content/partnerships.ts`. Anchors: `#why`, `#impact`, `#who`, `#opportunities`, `#process`; the form is `#enquire`. The founding partners panel stays empty until agreements are confirmed: never add a partner or logo in code |
+| `PartnershipCase`, `PartnershipPillars`, `PartnerTypes`, `PartnershipOpportunities`, `PartnershipProcess` | `components/partnerships/*` | The `/partnerships` sections, from `src/content/partnerships.ts`. Anchors: `#why`, `#impact`, `#who`, `#opportunities`, `#process`; the form is `#enquire`. Under the steps, `PartnershipProcess` shows each confirmed sponsor's `SponsorCard` beside the dashed founding partners panel ("There is room for more partners"); with no sponsor listed, the panel takes the full width and says the space is kept for the club's first partners |
+| `SponsorCard`, `SponsorSpotlight` | `components/partnerships/sponsor-card.tsx`, `components/home/sponsor-spotlight.tsx` | A confirmed sponsor from `src/content/sponsors.ts`: logo beside the name (the logo has empty alt text, since the name is written out), role, what it does for the club, its own description, services and a link to its site (`rel="noopener"`, so the sponsor sees referrals). The name is an `h3`. `SponsorSpotlight` is the home page's "Proudly supported by" section, just before the closing call to action; it renders nothing while no sponsor is listed. Logos live in `public/sponsors/`, and a test checks their size against the listing |
 | `ContactRoutes`, `ContactReach`, `VenueMap` | `components/contact/*` | The `/contact` sections. `ContactRoutes` is a bento of stretched-link cards sending each kind of enquiry to its own form. `ContactReach` shows the email, phone, WhatsApp and social accounts from Admin, Settings, or a dashed "To be confirmed" panel for each. `VenueMap` appears only for a verified location and loads nothing from OpenStreetMap until asked (the Phase 10 CSP must allow `frame-src https://www.openstreetmap.org`). Anchors: `#help`, `#reach`, `#find-us`, `#contact-form` |
 
 Page metadata comes from `pageMetadata({ title, description, path })` in
@@ -280,7 +281,14 @@ The design system includes rules about *what* may be shown:
   used. `NewsArticle` structured data is left out for demonstration
   articles, and pages that show demonstration articles or galleries are
   `noindex`.
-- The partnerships page shows no sponsor names, logos or packages. Contact
+- The one sponsor named on the site is Sunleon Router Enterprise, which built
+  the website, as confirmed by the club in December 2026. The footer credits
+  it ("Created by …, a proud sponsor of the club", from `siteConfig.credit`),
+  and its `SponsorCard` (logo and details from `src/content/sponsors.ts`)
+  appears on the home page and the partnerships page. Its description is its
+  own wording, from its website. Add any other sponsor or logo only once the
+  club confirms it.
+- The partnerships page shows no partnership packages or prices. Contact
   details, social accounts and the map appear only once confirmed in Admin,
   Settings; until then each place shows a clearly labelled "To be
   confirmed" panel, never a sample address or number.

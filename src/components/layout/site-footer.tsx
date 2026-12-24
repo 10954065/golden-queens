@@ -156,10 +156,27 @@ export function SiteFooter({ newsletter }: SiteFooterProps) {
 
       <div className="relative z-10 border-t border-white/10">
         <div className="container-wide flex flex-col gap-4 py-6 text-xs text-ivory-50/55 md:flex-row md:items-center md:justify-between">
-          <p className="flex items-center gap-2">
-            <CrownMark className="h-3 w-4 text-gold-400" />
-            © <CopyrightYear /> {siteConfig.name}. All rights reserved.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <p className="flex items-center gap-2">
+              <CrownMark className="h-3 w-4 text-gold-400" />
+              © <CopyrightYear /> {siteConfig.name}. All rights reserved.
+            </p>
+            {/* Indented to line up with the copyright text after the crown. */}
+            <p className="pl-6">
+              Created by{" "}
+              {/* "noopener" without "noreferrer", so the sponsor can see visits that come from the club. */}
+              <a
+                href={siteConfig.credit.url}
+                target="_blank"
+                rel="noopener"
+                className="link-underline font-semibold text-gold-300 hover:text-gold-200"
+              >
+                {siteConfig.credit.name}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              , a proud sponsor of the club.
+            </p>
+          </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {legalNav.map((link) => (
               <li key={link.href}>

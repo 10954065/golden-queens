@@ -4,8 +4,9 @@ import type { PhotoSlug } from "@/lib/photos";
 /*
  * Copy for /partnerships. Every claim comes from the club backstory, and the
  * club's aims are presented as aims. Nothing here names a partner, a sponsor,
- * a package or a programme that does not exist: the club's first partners
- * will be added once agreements are in place.
+ * a package or a programme that does not exist. Sponsors the club has
+ * confirmed are listed in content/sponsors.ts; any other partner is added
+ * only once an agreement is in place.
  */
 
 /** "Partnerships founded on shared objectives, clear responsibilities and long-term value." */

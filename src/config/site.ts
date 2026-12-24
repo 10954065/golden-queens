@@ -49,6 +49,11 @@ export const siteConfig = {
       statement: "Bringing players, coaches, families and partners together around a shared purpose.",
     },
   ],
+  /** Built this website and sponsors the club, as confirmed by the club in December 2026. */
+  credit: {
+    name: "Sunleon Router Enterprise",
+    url: "https://www.sunleonrouterenterprise.com/",
+  },
 } as const;
 
 export type ClubValue = (typeof siteConfig.values)[number];

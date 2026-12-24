@@ -9,6 +9,7 @@ import { MatchCentre } from "@/components/home/match-centre";
 import { Pathway } from "@/components/home/pathway";
 import { Pillars } from "@/components/home/pillars";
 import { RecruitmentCta } from "@/components/home/recruitment-cta";
+import { SponsorSpotlight } from "@/components/home/sponsor-spotlight";
 import { SquadSpotlight } from "@/components/home/squad-spotlight";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -31,8 +32,9 @@ function SectionFallback({ tone }: { tone: "light" | "dark" }) {
 /**
  * Cinematic homepage. Every data-driven section renders real, published club
  * records or an honest empty state, never invented players, fixtures,
- * results or news. The newsletter sign-up lives in the site footer, directly
- * after the closing call to action.
+ * results or news. Sponsors appear only once the club has confirmed them.
+ * The newsletter sign-up lives in the site footer, directly after the
+ * closing call to action.
  */
 export default function HomePage() {
   return (
@@ -52,6 +54,7 @@ export default function HomePage() {
       </Suspense>
       <Pathway />
       <Community />
+      <SponsorSpotlight />
       <RecruitmentCta />
     </>
   );
